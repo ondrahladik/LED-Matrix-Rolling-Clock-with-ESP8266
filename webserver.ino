@@ -821,6 +821,7 @@ HTMLString += F("</style>");
     HTMLString += F("h1 { font-size: 42px; color: #2ECCFA; margin-top: 50px; margin-bottom: 0px; }");
     HTMLString += F("h5 { font-size: 16px; color: #f5f5f5; text-align:center; margin-top: 0px; margin-bottom: 0px;}"); 
     HTMLString += F("h6 { font-size: 12px; color: #ffcc00; text-align:center; margin-top: 15px; margin-bottom: 15px;}");
+    HTMLString += F(".form-actions{display:flex;gap:12px;margin:12px 0}.form-actions>button{flex:1;width:100%!important;min-width:0!important}");
     HTMLString += F("body{max-width:980px;margin:0 auto;padding:24px 20px 40px;background:#111820!important;color:#e8e4dc!important;font:16px/1.5 Arial,Helvetica,sans-serif!important}h1{color:#f0b35b!important;font-size:30px!important;font-weight:600}h2,h3{color:#f3eee6!important}button{width:auto!important;min-width:88px;min-height:34px;height:auto!important;white-space:nowrap;border:1px solid #46545d!important;border-radius:6px!important;background:#202c34!important;color:#e8e4dc!important;padding:6px 11px!important;font:600 14px Arial,Helvetica,sans-serif!important;cursor:pointer}button:hover{background:#2d3b44!important;border-color:#f0b35b!important}button.selected{border-color:#d59a45!important;box-shadow:0 0 0 1px #d59a45!important;color:#f0b35b!important}input{max-width:100%;min-height:42px;padding:9px 10px;border:1px solid #46545d;border-radius:5px;background:#202c34;color:#e8e4dc;font:inherit}label{color:#c6cecb}a{color:inherit}@media(max-width:600px){body{padding:14px!important}button{max-width:100%}}");
 HTMLString += F("</style>");
     HTMLString += F("</head>");
@@ -833,11 +834,11 @@ HTMLString += F("</style>");
     HTMLString += "<div class='form-floating'><br/><label>Displej vypnut v čase (Např: 23:30)   -Volitelné*-</label><input type='text' maxlength='5' class='form-control' name='DOffT' id='DOffT' value='"+FDOffTime+"'></div>";
     // ******************************************* Parameter ************************************************************************************************************************************
     HTMLString += F("<h6>*) - Prázdný formulář deaktivuje funkci</h6>");
+    HTMLString += F("<div class='form-actions'>");
     HTMLString += F("<button type='submit'>Uložit</button>");
-    HTMLString += F("<br/><br/>");
+    HTMLString += F("<button type='button' onclick=\"window.location.href='/'\">Zrušit</button>");
+    HTMLString += F("</div>");
     HTMLString += F("</form>");
-    HTMLString += F("<a href =\"/cdofc\"><button>Zrušit</button></a>");
-    HTMLString += F("<br/><br/>");
     HTMLString += F("</main>");
     HTMLString += F("</body>");
     HTMLString += F("</html>");  
@@ -860,60 +861,6 @@ HandleOTAandWebServer();  // OTA and Web Server query
 ClockScrollIn(); // Scroll the time in the Display 
 await = false; 
 } else {HTMLAnswer("NoDisplayCheck");}}
-
-// ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-void ChangeDisplayAutoOnOffCancel() {
-String HTMLString = F("");
-  // Display switch-on time as a string
-  if (littleFSInit) {
-  if (LittleFS.exists("/display-on-time.txt")){
-  DisplayOnTime = SetupLoad("display-on-time.txt");
-  DisplayOnTime.trim(); // Remove spaces at the front and back
-  } else {DisplayOnTime = F("");}} else
-         {DisplayOnTime = F("");}
-  // Display Ausschaltzeit als String
-  if (littleFSInit) {
-  if (LittleFS.exists("/display-off-time.txt")){
-  DisplayOffTime = SetupLoad("display-off-time.txt");
-  DisplayOffTime.trim(); // Remove spaces at the front and back
-  } else {DisplayOffTime = F("");}} else
-         {DisplayOffTime = F("");}
-
-  // Check the plausibility of the information for Matrix Display Automatic On/Off
-  CheckLEDMatrixDisplayOnOff();
-
-    HTMLString = F("<!doctype html><html lang='en-GB'>");
-    HTMLString += F("<head><meta charset='utf-8'>");
-    HTMLString += F("<meta name='viewport' content='width=device-width, initial-scale=1'>");
-    HTMLString += F("<title>LED hodiny</title>");
-    HTMLString += F("<style>");
-    HTMLString += F("*,::after,::before{box-sizing:border-box;}body{margin:0;font-family:");
-    HTMLString += F("'Segoe UI',Roboto,'Helvetica Neue',Arial,'Noto Sans','Liberation Sans';font-size:1rem;");
-    HTMLString += F("font-weight:400;line-height:1.5;color:#212529;background-color:#585858;}.form-control{display:");
-    HTMLString += F("block;width:100%;height:calc(1.5em + .75rem + 2px);border:1px solid #ced4da;}button{border:1px solid");
-    HTMLString += F("transparent;color:#fff;background-color:#007bff;border-color:#007bff;padding:.5rem 1rem;font-size:1.25rem;");
-    HTMLString += F("line-height:1.5;border-radius:.3rem;width:100%}.form-signin{width:100%;max-width:420px;padding:15px;margin:auto;}h1,p{text-align: center}");
-    HTMLString += F("h1 { font-size: 42px; color: #2ECCFA; margin-top: 50px; margin-bottom: 0px; }");
-    HTMLString += F("h5 { font-size: 16px; color: #f5f5f5; text-align:center; margin-top: 0px; margin-bottom: 0px;}"); 
-    HTMLString += F("h6 { font-size: 14px; color: #f5f5f5; text-align:center; margin-top: 0px; margin-bottom: 10px;}"); 
-    HTMLString += F("body{max-width:980px;margin:0 auto;padding:24px 20px 40px;background:#111820!important;color:#e8e4dc!important;font:16px/1.5 Arial,Helvetica,sans-serif!important}h1{color:#f0b35b!important;font-size:30px!important;font-weight:600}h2,h3{color:#f3eee6!important}button{width:auto!important;min-width:88px;min-height:34px;height:auto!important;white-space:nowrap;border:1px solid #46545d!important;border-radius:6px!important;background:#202c34!important;color:#e8e4dc!important;padding:6px 11px!important;font:600 14px Arial,Helvetica,sans-serif!important;cursor:pointer}button:hover{background:#2d3b44!important;border-color:#f0b35b!important}button.selected{border-color:#d59a45!important;box-shadow:0 0 0 1px #d59a45!important;color:#f0b35b!important}input{max-width:100%;min-height:42px;padding:9px 10px;border:1px solid #46545d;border-radius:5px;background:#202c34;color:#e8e4dc;font:inherit}label{color:#c6cecb}a{color:inherit}@media(max-width:600px){body{padding:14px!important}button{max-width:100%}}");
-HTMLString += F("</style>");
-    HTMLString += F("</head>");
-    HTMLString += F("<body><main class='form-signin'>");
-    HTMLString += F("<h1>LED hodiny</h1>");
-    HTMLString += F("<h5>(Automatické zapínání LED displeje)</h5>");
-    HTMLString += F("<br/>");
-    if (littleFSInit) {
-    HTMLString += F("<h6>Zrušeno! - Staré nastavení bylo znovu načteno ...</h6>");} else {
-    HTMLString += F("<h6>Zrušeno! - Nelze načíst staré nastavení !!! ...</h6>");}
-    HTMLString += F("<br/>");
-    HTMLString += F("<a href =\"/\"><button>zpět na domovskou stránku</button></a>");
-    HTMLString += F("</main>");
-    HTMLString += F("</body>");
-    HTMLString += F("</html>");
-    SendHTMLString(HTMLString); // Send HTMLString
- HTMLString = F("");}
 
 // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 

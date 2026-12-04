@@ -299,7 +299,6 @@ void setup() {
   server.on("/mb4", BrightnessLevel4);
   server.on("/mb5", BrightnessLevel5);
   server.on("/cdof", ChangeDisplayAutoOnOff);
-  server.on("/cdofc", ChangeDisplayAutoOnOffCancel);
   server.on("/mdt", DisplayCheck);
 
   // Doublepoint Status
