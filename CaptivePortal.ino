@@ -188,9 +188,6 @@ int n = WiFi.scanNetworks(false, false); //WiFi.scanNetworks(async, show_hidden)
         for (int j = i + 1; j < n; j++) {
           if (WiFi.RSSI(indices[j]) > WiFi.RSSI(indices[i])) {
             loops++;
-            //int temp = indices[j];
-            //indices[j] = indices[i];
-            //indices[i] = temp;
             std::swap(indices[i], indices[j]);
             std::swap(skip[i], skip[j]);}}}
       for (int i = 0; i < n; i++) {

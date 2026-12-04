@@ -23,21 +23,11 @@
 
 ESP8266WebServer server(80); // Webserver on Port 80 
 
-// ************************ Main Owner ************************************  [for void Greetings_and_Holiday()]
-String WatchOwner1FirstName = ""; // First Name of the Main Owner - Example: Mike
-String WatchOwner1LastName  = ""; // Main Owner's last Name - Example: Johnson
-String Gender1 = "";  // male=masculine | female=female
-String Birthday1 = ""; // Example: 17.3 or 2.4 or 5.10 or 23.11
-// ************************ 2. Owner (Optional) *****************************************************
-String WatchOwner2FirstName = ""; // First Name of the second Owner
-String WatchOwner2LastName  = ""; // Last Name of the 2nd Owner (Optional) - is not yet used
-String Gender2 = "";  // male=masculine | female=female
-String Birthday2 = ""; // Example: 17.3 or 2.4 or 5.10 or 23.11
-// ************************ 3. Owner (Optional) *****************************************************
-String WatchOwner3FirstName = ""; // First Name of the 3rd Owner
-String WatchOwner3LastName  = ""; // Last Name of the 3rd Owner (Optional) - is not yet used
-String Gender3 = "";  // male=masculine | female=female
-String Birthday3 = ""; // Example: 17.3 or 2.4 or 5.10 or 23.11
+// Owner details used for greetings and birthdays
+String OwnerFirstName = "";
+String OwnerLastName = "";
+String OwnerGender = ""; // male or female
+String OwnerBirthday = ""; // day.month, e.g. 17.3
 
 int APIPA1 = 192; int APIPA2 = 168; int APIPA3 = 4; int APIPA4 = 1; // Default = 192.168.4.1
 int ScrollClockTime  = 80; // Scroll Delay when the Time is Animated    80 = Default
@@ -58,15 +48,6 @@ String DateViewTime[] = {"9","18","27","42","54"}; // Current Date and Greetings
 int FullWeatherViewTimeCount = 3; // Number of Times
 String FullWeatherViewTime[] = {"15","30","45"}; // Full Weather (Minute)
 
-/// Actions every 5 Minutes
-/*int OnlyTempViewTimeCount = 3; // Number of Times
-String OnlyTempViewTime[] = {"20", "35", "50"}; // Only Show Indoor and Outdoor Temperature (Minute)
-int OnlyHumViewTimeCount = 3; // Number of Times
-String OnlyHumViewTime[] = {"5", "30", "55"}; // Display outdoor air humidity (Minute)
-int DateViewTimeCount = 3; // Number of Times
-String DateViewTime[] = {"10", "25", "40"}; // Current Date and Greetings (Minute)
-int FullWeatherViewTimeCount = 2; // Number of Times
-String FullWeatherViewTime[] = {"15", "45"}; // Full Weather (Minute)*/
 //##############################################################################################################################################
 
 String ssid = "";       // SSID of local network 
@@ -366,7 +347,7 @@ void setup() {
   if (FormatedTime() >= FormatedDisplayOffTime() && String(d) + "." + String(mo) != "31.12") {
   Display = false; 
   ClockStart = false;
-  if (WatchOwner1FirstName != "") { 
+  if (OwnerFirstName != "") { 
   SText = Politeness(true);} else {SText = Politeness(false);}
   printStringWithShift(SText.c_str(),ScrollTextTime);
   sendCmdAll(CMD_SHUTDOWN,0); // Display off
@@ -456,31 +437,17 @@ if (ssid == "") {getTimeLocal(); server.handleClient();} else {
   ESP.restart();} // Restart the Clock if there are WiFi problems
 
 if (!await) {
-// ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++    
-// ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-/*if (String(s) == "5" || String(s) == "15"  || String(s) == "30" || String(s) == "45") { // FONT Test
-await = true; 
-FT++;
-char  test = '~' + FT; // Sign
-String TestString = "     "+String(test)+"     ";
-if (FT > 7) {FT = 0;} 
-printStringWithShift(TestString.c_str(),ScrollTextTime); 
-MyWaitLoop(8500); // short wait
-await = false;
-} // */
-// ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
 // Start the Clock
 if (ClockStart) {
 ClockStart = false; // Setup beendet 
 await = true; 
-// *********************  A Hello at the start to the Main Owner **********************************************************
-if (WatchOwner1FirstName != "") {
-String SHT= "       +++   Vitejte  "+cleanText(WatchOwner1FirstName)+"    ---    Hodiny jsou spusteny...       +++                    "; 
+// *********************  Greeting at startup for the owner **********************************************************
+if (OwnerFirstName != "") {
+String SHT= "       +++   Vitejte  "+cleanText(OwnerFirstName)+"    ---    Hodiny jsou spusteny...       +++                    "; 
 printStringWithShift(SHT.c_str(), ScrollTextTime);} else {
 printStringWithShift("       +++     Hodiny jsou spusteny...     +++                    ", ScrollTextTime);} 
 // ***************************************************************************************************************************
-Greetings(true); // First, greetings and Holidays if available 
+Greetings(); // First, greetings and Holidays if available 
 sendCmdAll(CMD_SHUTDOWN,0); // Display switch off
 if (DoublePointStatus == 0)
 {dots = 0;} else {dots = 1;}  // Doublepoint Status
@@ -497,7 +464,7 @@ await = false;} // Start of the clock - End
   if (SerialMonitor) {Serial.println(F("Zobrazuji Ducha"));}  
   ShowGhost();} // Ghost at Midnight
   getTimeLocal(); 
-  if (EnhancedFunctions) {Greetings(false); // Determine Greetings for the new Day  
+  if (EnhancedFunctions) {Greetings(); // Determine Greetings for the new Day  
   DateString = ExpandedDateEN();}
   PDP = false; // Doublepoint permanently off again when flashing mode
   await = false;}}
@@ -508,7 +475,7 @@ await = false;} // Start of the clock - End
   if  (String(h)+":"+String(m)+":"+String(s) == DisplayOffTime+":8") {     
   await = true;
   Display = false; 
-  if (WatchOwner1FirstName != "") { 
+  if (OwnerFirstName != "") { 
   SText = Politeness(true);} else {SText = Politeness(false);}
   printStringWithShift(SText.c_str(),ScrollTextTime);
   sendCmdAll(CMD_SHUTDOWN,0); // Matrix switch off
@@ -527,7 +494,7 @@ await = false;} // Start of the clock - End
   printStringWithShift("           ",1);  
   sendCmdAll(CMD_SHUTDOWN,1); // Matrix turn on
   MyWaitLoop(1500); // short wait
-  if (WatchOwner1FirstName != "") { 
+  if (OwnerFirstName != "") { 
   SText = Politeness(true);} else {SText = Politeness(false);}
   printStringWithShift(SText.c_str(),ScrollTextTime);
   ClockScrollIn(); // Scroll the Time in the Display
@@ -583,7 +550,7 @@ await = false;} // Start of the clock - End
     DateString = ExpandedDateEN(); // Calculate date with calendar week
     SIC = true; // ScrollIn Clock
     printStringWithShift(DateString.c_str(), ScrollTextTime); // Output date with calendar week
-    Greetings(false); // Display Greetings and Holidays
+    Greetings(); // Display Greetings and Holidays
     // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
     if (SIC) {ClockScrollIn(); SIC = false;} // ScrollIn Clock 

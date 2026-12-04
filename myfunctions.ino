@@ -1,68 +1,30 @@
 // **************************** My Functions ***************************************************
 // *************************************************************************************************
 
-void Greetings(bool GHStart) {   // uae = ä Sign 
-getTimeLocal(); // get current time          // uoe = ö Sign 
-GreetingsToday = false;                      // uue = ü Sign                                         
-GT = F("");                                  // deg = ° Grad Sign
-String GreetingText = F("");                 // WatchOwner Only
-int EasterSunday;                            // uss = ß Sign 
-WatchOwner1FirstName.trim(); WatchOwner1LastName.trim(); Gender1.trim(); Birthday1.trim();
-WatchOwner2FirstName.trim(); WatchOwner2LastName.trim(); Gender2.trim(); Birthday2.trim();
-WatchOwner3FirstName.trim(); WatchOwner3LastName.trim(); Gender3.trim(); Birthday3.trim();
-// ***************************** "Birthdays or other Greetings" ********************************* 
-// 1. WatchOwner 
-if (WatchOwner1FirstName != "" && Gender1 != "" && Birthday1 != "") { // Only Birthdays of the Owners of this Watch
-if  ((String(d) + "." + String(mo)) == Birthday1) {  
-if (Gender1 == "male") {  // Birthday Greeting to main Owner male
-GreetingText = "Vsechno nejlepsi k narozeninam "+WatchOwner1FirstName;} 
-if (Gender1 == "female") { // Birthday Greeting to main Owner female
-GreetingText = "Vsechno nejlepsi k narozeninam "+WatchOwner1FirstName;}
-if (Gender1 == "male" || Gender1 == "female") {
-if (ClockStart) {
-GT= "       +++     "+cleanText(GreetingText)+"     +++                  ";
-GT1= "+++ "+GreetingText+" +++";} else {  
-GT= "       +++     "+cleanText(GreetingText)+"     +++           ";
-GT1= "+++ "+GreetingText+" +++";}  
-GreetingsToday = true;
-if (SerialMonitor) {Serial.println("Dobre: "+GT);}  
-SIC == true; // for ScrollIn Clock 
-if (Display) {printStringWithShift(GT.c_str(), ScrollTextTime);}}}
-// 2. WatchOwner (Optional)
-if (WatchOwner2FirstName != "" && Gender2 != "" && Birthday2 != "") {
-if  ((String(d) + "." + String(mo)) == Birthday2) {  
-if (Gender2 == "male") { // Birthday greeting to the 2nd male Owner
-GreetingText = "Vsechno nejlepsi k narozeninam "+WatchOwner2FirstName;} 
-if (Gender2 == "female") { // Birthday greeting to the 2nd female Owner
-GreetingText = "Vsechno nejlepsi k narozeninam "+WatchOwner2FirstName;}
-if (Gender2 == "male" || Gender2 == "female") {
-if (ClockStart) {
-GT= "       +++     "+cleanText(GreetingText)+"     +++                  ";
-GT1= "+++ "+GreetingText+" +++";} else {  
-GT= "       +++     "+cleanText(GreetingText)+"     +++           ";
-GT1= "+++ "+GreetingText+" +++";}  
-GreetingsToday = true;
-if (SerialMonitor) {Serial.println("Dobre: "+GT);}  
-SIC == true; // for ScrollIn Clock 
-if (Display) {printStringWithShift(GT.c_str(), ScrollTextTime);}}}}
-// 3. WatchOwner (Optional)
-if (WatchOwner3FirstName != "" && Gender3 != "" && Birthday3 != "") {
-if  ((String(d) + "." + String(mo)) == Birthday3) {  
-if (Gender3 == "male") { // Birthday greeting to the 3nd male Owner
-GreetingText = "Vsechno nejlepsi k narozeninam "+WatchOwner3FirstName;} 
-if (Gender3 == "female") { // Birthday greeting to the 3nd female Owner
-GreetingText = "Vsechno nejlepsi k narozeninam "+WatchOwner3FirstName;}
-if (Gender3 == "male" || Gender3 == "female") {
-if (ClockStart) {
-GT= "       +++     "+cleanText(GreetingText)+"     +++                  ";
-GT1= "+++ "+GreetingText+" +++";} else {  
-GT= "       +++     "+cleanText(GreetingText)+"     +++           ";
-GT1= "+++ "+GreetingText+" +++";}  
-GreetingsToday = true;
-if (SerialMonitor) {Serial.println("Dobre: "+GT);}  
-SIC == true; // for ScrollIn Clock 
-if (Display) {printStringWithShift(GT.c_str(), ScrollTextTime);}}}}} // Output GreetingText
-} // End function "void Greetings()"
+void Greetings() { 
+getTimeLocal(); 
+GreetingsToday = false;                                         
+GT = F("");
+String GreetingText = F("");
+OwnerFirstName.trim(); OwnerLastName.trim(); OwnerGender.trim(); OwnerBirthday.trim();
+// Birthday greeting for the configured owner
+if (OwnerFirstName != "" && OwnerGender != "" && OwnerBirthday != "" &&
+    (String(d) + "." + String(mo)) == OwnerBirthday &&
+    (OwnerGender == "male" || OwnerGender == "female")) {
+  GreetingText = "Vsechno nejlepsi k narozeninam " + OwnerFirstName;
+  if (ClockStart) {
+    GT = "       +++     " + cleanText(GreetingText) + "     +++                  ";
+    GT1 = "+++ " + GreetingText + " +++";
+  } else {
+    GT = "       +++     " + cleanText(GreetingText) + "     +++           ";
+    GT1 = "+++ " + GreetingText + " +++";
+  }
+  GreetingsToday = true;
+  if (SerialMonitor) {Serial.println("Dobre: " + GT);}
+  SIC == true; // for ScrollIn Clock
+  if (Display) {printStringWithShift(GT.c_str(), ScrollTextTime);}
+}
+}
 
 // *************************************************************************************************
 
@@ -652,13 +614,13 @@ Serial.println(F("+++++++"));}}
 
 // *************************************************************************************************
 
-String Politeness(bool WO1F) {
+String Politeness(bool hasOwner) {
 String PReturn = F("");  
-if (WO1F) {
-if (h >= 0 && h < 12)   {PReturn = "        +++  Dobre rano "+WatchOwner1FirstName+"   Hezky den  +++           ";} 
+if (hasOwner) {
+if (h >= 0 && h < 12)   {PReturn = "        +++  Dobre rano "+OwnerFirstName+"   Hezky den  +++           ";} 
 if (h >= 12 && h < 18)  {PReturn = F("        +++  Hezky den  +++           ");} 
-if (h >= 18 && h < 21)  {PReturn = "        +++  Dobry vecer "+WatchOwner1FirstName+"   uvidime se brzy +++           ";} 
-if (h >= 21 && h <= 23) {PReturn = "        +++  Dobrou noc "+WatchOwner1FirstName+" +++           ";}} else {
+if (h >= 18 && h < 21)  {PReturn = "        +++  Dobry vecer "+OwnerFirstName+"   uvidime se brzy +++           ";} 
+if (h >= 21 && h <= 23) {PReturn = "        +++  Dobrou noc "+OwnerFirstName+" +++           ";}} else {
 if (h >= 0 && h < 12)   {PReturn = F("        +++  Dobre rano... Hezky den  +++           ");} 
 if (h >= 12 && h < 18)  {PReturn = F("        +++  Hezky den  +++           ");} 
 if (h >= 18 && h < 21)  {PReturn = F("        +++  Dobry vecer ...   uvidime se brzy +++           ");} 
@@ -668,16 +630,7 @@ return PReturn;
 
 // *************************************************************************************************
 
-/*void TelegramMessages(){
-if (BOTtoken != "" && BOTname != "" && BOTusername != "") { 
-bot.getUpdates(bot.message[0][1]);   
-for (int i = 1; i < bot.message[0][0].toInt() + 1; i++){
-// bot.sendMessage(bot.message[i][4], bot.message[i][5], "");
-if (SerialMonitor) {Serial.println(bot.message[i][4]+ "   "+bot.message[i][5]);}
-  }
-// bot.message[0][0] = "";   // All messages have been replied - reset new messages  
-}
-}*/
+
 
 // *************************************************************************************************
 // *************************************************************************************************

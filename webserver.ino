@@ -373,7 +373,7 @@ Display = false;
 if (WeatherFunctions) {StatusOpenWeatherMap = F("enabled");}  
 HTMLAnswer("MatrixOff");
 if (SerialMonitor) {Serial.println(F("LED displej byl vypnut."));} 
-if (WatchOwner1FirstName != "") { 
+if (OwnerFirstName != "") { 
 SText = Politeness(true);} else {SText = Politeness(false);}
 printStringWithShift(SText.c_str(),ScrollTextTime);
 printStringWithShift("           ",ScrollTextTime);  
@@ -585,8 +585,8 @@ HTMLString += F("</style>");
 HTMLString += F("</head>");
 HTMLString += F("<body>");
 HTMLString += F("<h1>LED hodiny</h1>");
-if (WatchOwner1FirstName != "" && WatchOwner1LastName != "") {
-HTMLString += "<h2>( Majitel hodin:&nbsp;&nbsp;"+WatchOwner1FirstName+" "+WatchOwner1LastName+" )</h2>";}
+if (OwnerFirstName != "" && OwnerLastName != "") {
+HTMLString += "<h2>( Majitel hodin:&nbsp;&nbsp;"+OwnerFirstName+" "+OwnerLastName+" )</h2>";}
 HTMLString += F("<a><br /></a>");
 HTMLString += F("<h3>Nastavení z captivního portálu</h3>");
 HTMLString += F("<a><br /></a>");
