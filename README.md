@@ -16,12 +16,11 @@ LED-Matrix-Rolling-Clock with ESP8266 (WEMOS D1 mini)
 
 - VCC = 5V
 
-- D3 = Hardware Button to GND (optional)
+- D3 = Button to GND (optional)
 
 # Installation
 
-When the clock is switched on for the first time, an access point is started. (SSID: LED-Matrix-Clock)     
-
+When the clock is switched on for the first time, an access point is started. (SSID: LED-Matrix-Clock)   
 In the captive portal (standard IP: 192.168.4.1) where you can select your own WLAN.   
 The API-key and the city-ID of "OpenWeatherMap" can also be entered here. (Optional)    
 
