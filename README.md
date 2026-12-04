@@ -1,44 +1,42 @@
 # LED-Matrix-Rolling-Clock-with-ESP8266
+
 LED-Matrix-Rolling-Clock with ESP8266 (WEMOS D1 mini)
 
 <b>This is a modified version that is completely translated into Czech.</b>
 
-# Pinout:<br>
-ESP8266 ----- Max7219 <br>
-  VCC ------------ VCC <br>
-  GND ----------- GND <br>
-  D6  ------------- CLK <br>
-  D7  ------------- CS <br>
-  D8  ------------- DIN <br>
-  
-  VCC = 5V <br>
-  
-  D3 = Hardware Button to GND (Optional but recommended)<br>
-<br>
-# Installation: 
-When the clock is switched on for the first time, an access point is started. (SSID: LED-Matrix-Clock)  <br>
-In the captive portal (standard IP: 192.168.4.1) where you can select your own WLAN.  <br>
-The API-key and the city-ID of "OpenWeatherMap" can also be entered here. (Optional)  <br>
+# Pinout
 
-<br>
+ESP8266 ----- Max7219   
 
-# Changing the WLAN password:
-When a button installed is (**pin D3 to ground**) then here. <br>
-Press the button until the access point is started (10 times). <br>
-The button also serves to switch the display on and off at the same time. <br>
-Or changing over Webinterface right bottom of the root site. <br>
+- VCC  ---------- VCC    
+- GND ---------- GND    
+- D6    ----------- CLK    
+- D7    ----------- CS     
+- D8    ----------- DIN    
 
-<br>
+- VCC = 5V
 
-# Webinterface:
-The watch also uses a web interface to make settings. <br>
-The call is made via the IP address of the clock or <br>
-"http://ledmatrixclock.local" <br>
+- D3 = Hardware Button to GND (Optional but recommended)
 
-<br>
+# Installation
 
-# Video:
-YouTube Video: (German)<br>
-https://www.youtube.com/watch?v=6Jl69GYtSMw <br>
-YouTube Video: (English)<br>
-https://www.youtube.com/watch?v=ZmM3IA_AyQY <br>
+When the clock is switched on for the first time, an access point is started. (SSID: LED-Matrix-Clock)     
+
+In the captive portal (standard IP: 192.168.4.1) where you can select your own WLAN.   
+The API-key and the city-ID of "OpenWeatherMap" can also be entered here. (Optional)    
+
+# Changing the WLAN password
+
+When a button installed is (**pin D3 to ground**) then here.    
+Press the button until the access point is started (10 times).     
+The button also serves to switch the display on and off at the same time.    
+Or changing over Webinterface right bottom of the root site.     
+
+# Webinterface
+
+The watch also uses a web interface to make settings.   
+The call is made via the IP address of the clock or "http://ledmatrixclock.local" 
+
+# Video
+
+YouTube Video: (English): https://www.youtube.com/watch?v=ZmM3IA_AyQY

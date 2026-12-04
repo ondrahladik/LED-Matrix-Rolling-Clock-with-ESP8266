@@ -1,10 +1,7 @@
 /*******************************************************************************************
  ** Author:  Mario Ammerschuber                                                           **
  ** Date:    February 2024                                                                **
- ** Version: 9.8.5 (English-UK) - without Holidays                                        ** 
- ** Board:   LOLIN (WEMOS) D1 R2 und mini                                                 **  
- ** LED:     3mm Yellow                                                                   **  
- ** Website: https://github.com/ammerscm68/LED-Matrix-Rolling-Clock-with-ESP8266          **  
+ ** Board:   LOLIN (WEMOS) D1 R2 und mini                                                 ** 
  ** Lizenz:  Creative Commons Zero v1.0 Universal                                         **
  *******************************************************************************************
 */
@@ -24,56 +21,30 @@
 #include <string.h>
 #include "LedControl.h"                     // Install via library
 
-ESP8266WebServer server(80); // Webserver on Port 80     border-radius: 50\%
+ESP8266WebServer server(80); // Webserver on Port 80 
 
-/********************( Defining Global Variables and Constants )********************/
-
-// ###################################### Owner of the Clock ######################################################
 // ************************ Main Owner ************************************  [for void Greetings_and_Holiday()]
 String WatchOwner1FirstName = ""; // First Name of the Main Owner - Example: Mike
 String WatchOwner1LastName  = ""; // Main Owner's last Name - Example: Johnson
 String Gender1 = "";  // male=masculine | female=female
 String Birthday1 = ""; // Example: 17.3 or 2.4 or 5.10 or 23.11
-// **************************************************************************************************
 // ************************ 2. Owner (Optional) *****************************************************
 String WatchOwner2FirstName = ""; // First Name of the second Owner
 String WatchOwner2LastName  = ""; // Last Name of the 2nd Owner (Optional) - is not yet used
 String Gender2 = "";  // male=masculine | female=female
 String Birthday2 = ""; // Example: 17.3 or 2.4 or 5.10 or 23.11
-// **************************************************************************************************
 // ************************ 3. Owner (Optional) *****************************************************
 String WatchOwner3FirstName = ""; // First Name of the 3rd Owner
 String WatchOwner3LastName  = ""; // Last Name of the 3rd Owner (Optional) - is not yet used
 String Gender3 = "";  // male=masculine | female=female
 String Birthday3 = ""; // Example: 17.3 or 2.4 or 5.10 or 23.11
-// **************************************************************************************************
 
-// ########################## Access Point (Captive Portal) IP-Address #########################################################################
 int APIPA1 = 192; int APIPA2 = 168; int APIPA3 = 4; int APIPA4 = 1; // Default = 192.168.4.1
-// #############################################################################################################################################
-
-// #############################################################################################################################################
 int ScrollClockTime  = 80; // Scroll Delay when the Time is Animated    80 = Default
-// #############################################################################################################################################
-
-// ########################## Show a Ghost at Midnight #########################################################################################
 bool MidnightGhost = true; // true = show a ghost at midnight / false= not show a ghost at midnight
-// #############################################################################################################################################
-
-// #############################################################################################################################################
 bool SerialMonitor = false; // Serial-Monitor   true = On / false = Off
-// #############################################################################################################################################
-
-// ############################################################################################################################################# 
-// #############################################################################################################################################
-
-// ########################### !!!!!!!!!!! #####################################################################################################
 bool FormatFileSystem = false; // true = Deletes all stored Files in the Filesystem !!!  /  false = default
-// #############################################################################################################################################
-
-// #############################################################################################################################################
 const int PushButtonPin = D3; // Hardware-PushButton-Pin (D3 = GPIO 0)
-// #############################################################################################################################################
 
 // ###### Display Times for OpenWeatherMAP ##############################################################
 
@@ -98,7 +69,6 @@ int FullWeatherViewTimeCount = 2; // Number of Times
 String FullWeatherViewTime[] = {"15", "45"}; // Full Weather (Minute)*/
 //##############################################################################################################################################
 
-
 String ssid = "";       // SSID of local network 
 String TempSSID = "";   // Temp SSID of local network 
 String password = "";   // Password on network 
@@ -109,7 +79,6 @@ bool AccessOpenWeatherMap = false;
 String WeatherLocation = "";
 String StatusOpenWeatherMap = "";
 bool FirstWeatherData = true;
-
 
 // NTP Server Pool for Ireland:
 static const char ntpServerName[] = "uk.pool.ntp.org";    //Find local Server under http://www.pool.ntp.org/zone/uk
@@ -127,7 +96,6 @@ bool ResetNow = false; // For Clock Reset
 bool RebootNow = false; // For Clock Reboot
 
 uint16_t bootTime; // Start Time LED Matrix Clock
-
 
 String DisplayOnTime = "";
 String DisplayOffTime = "";
@@ -151,31 +119,19 @@ String cip = "";
 String cip2 = "";
 
 #define NUM_MAX 4
-
-// for ESP-01 module - PINs MAX7219 LED-Matrix Display
-//#define DIN_PIN 2 // D4 - ESP-01
-//#define CS_PIN  3 // D9/RX - ESP-01
-//#define CLK_PIN 0 // D3 - ESP-01
-
-// for NodeMCU 1.0 and WEMOS D1 mini - PINs MAX7219 LED-Matrix Display
-#define DIN_PIN 15  // D8 - NodeMCU or WEMOS D1 mini
-#define CS_PIN  13  // D7 - NodeMCU or WEMOS D1 mini
-#define CLK_PIN 12  // D6 - NodeMCU or WEMOS D1 mini
+#define DIN_PIN 15  // D8
+#define CS_PIN  13  // D7
+#define CLK_PIN 12  // D6
 
 #include "max7219.h" // MAX7219 LED-Matrix Display
 #include "fonts.h"
 
-// for ESP-01 module
-// LedControl lc=LedControl(2,0,3,4);
-
-// for NodeMCU 1.0 or WEMOS D1 mini
 LedControl lc=LedControl(15,12,13,4);
 
 int  WaitForNTPIP = 0;
 bool await = false;
 bool swait = false;
 bool littleFSInit = true;
-
 
 String GT =  ""; // Greetings
 String GT1 = ""; // Greetings
