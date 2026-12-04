@@ -116,8 +116,6 @@ bool littleFSInit = true;
 
 String GT =  ""; // Greetings
 String GT1 = ""; // Greetings
-String HT =  ""; // Holliday
-String HT1 = ""; // Holliday
 
 #define MAX_DIGITS 16
 byte dig[MAX_DIGITS] = {0};

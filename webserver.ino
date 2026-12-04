@@ -11,7 +11,6 @@ server.sendContent(RootHTMLString_4());  // 4. Part
 server.sendContent(RootHTMLString_5());  // 5. Part
 server.sendContent(RootHTMLString_6());  // 6. Part
 server.sendContent(RootHTMLString_7());  // 7. Part
-server.sendContent(RootHTMLString_10()); // 10. Part
 server.sendContent(RootHTMLString_11()); // 11. Part
 server.client().flush();
 MyWaitLoop(100); // short pause so that the memory can be emptied
@@ -37,18 +36,12 @@ String RefreshTime = F("60"); // Refresh Website after X seconds
   HTMLString += F("<head>");
   HTMLString += F("<title>LED hodiny</title>");
   HTMLString += F("<meta http-equiv=\"content-type\" content=\"text/html; charset=utf-8\">");
+  HTMLString += F("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">");
   HTMLString += "<meta http-equiv=\"refresh\" content=\""+RefreshTime+"\">";
   HTMLString += F("<style>");
-  HTMLString += F("body { background-color: #585858; font-size: 28px; font-family: Arial, Helvetica, Sans-Serif; color: #F2F2F2; margin-left: 30px; }");
-  HTMLString += F("h1 { color: #2ECCFA; margin-top: 30px; margin-bottom: 0px; }");
-  HTMLString += F("h2 { color: white; font-size: 16px; margin-top: 0px; margin-bottom: 10px; }");
-  HTMLString += F("h3 { color: white; font-size: 16px; margin-top: 0px; margin-bottom: 10px; }");
-  HTMLString += F("h4 { font-size: 14px; margin-top: 0px; margin-bottom: 0px; color: #2ECCFA;}");
-  HTMLString += F("h5 { color: white;font-size: 22px; margin-left: 1px; margin-top: 0px; margin-bottom: 10px;}");
-  HTMLString += F("h6 { font-size: 14px; margin-top: 0px; margin-bottom: 0px; color: #2ECCFA;}");
-  HTMLString += F("h7 { font-size: 14px; margin-top: 0px; margin-bottom: 0px; color: #ffcc00;}");
-  HTMLString += F("h8 { font-size: 14px; margin-top: 0px; margin-bottom: 0px; color: #f74f4f; font-weight: bold;}");
-  HTMLString += F("</style>");
+  HTMLString += F("*{box-sizing:border-box}body{max-width:980px;margin:0 auto;padding:24px 20px 40px;background:#111820;color:#e8e4dc;font:16px/1.5 Arial,Helvetica,sans-serif}h1{margin:8px 0 2px;color:#f0b35b;font-size:30px;font-weight:600}h2{margin:20px 0 10px;color:#f3eee6;font-size:16px;font-weight:600}h3{font-size:16px}h4,h6{color:#b9c3c6;font-size:14px}h5{font-size:20px}hr{border:0;border-top:1px solid #35414a!important;margin:18px 0!important}a{display:inline-block;margin:3px 4px 3px 0}button{border:1px solid #46545d!important;border-radius:6px!important;background:#202c34!important;color:#e8e4dc!important;width:auto!important;min-width:88px;min-height:34px;height:auto!important;padding:6px 11px!important;white-space:nowrap;font:600 14px Arial,Helvetica,sans-serif!important;cursor:pointer;transition:background .15s,border-color .15s}button:hover{background:#2d3b44!important;border-color:#f0b35b!important}button.selected{border-color:#d59a45!important;box-shadow:0 0 0 1px #d59a45!important;color:#f0b35b!important}.footer-actions{display:flex;justify-content:flex-end;gap:10px;clear:both;margin:18px 0 0;padding-top:0}.footer-actions a{margin:0}.footer-actions button{min-width:110px!important;min-height:44px}button.danger{color:#ff7373!important;border-color:#713f43!important}button:disabled{opacity:.5}body>hr{margin-top:14px!important}p{margin:10px 0}");
+  HTMLString += F("body{max-width:980px;margin:0 auto;padding:24px 20px 40px;background:#111820!important;color:#e8e4dc!important;font:16px/1.5 Arial,Helvetica,sans-serif!important}h1{color:#f0b35b!important;font-size:30px!important;font-weight:600}h2,h3{color:#f3eee6!important}button{width:auto!important;min-width:88px;min-height:34px;height:auto!important;white-space:nowrap;border:1px solid #46545d!important;border-radius:6px!important;background:#202c34!important;color:#e8e4dc!important;padding:6px 11px!important;font:600 14px Arial,Helvetica,sans-serif!important;cursor:pointer}button:hover{background:#2d3b44!important;border-color:#f0b35b!important}button.selected{border-color:#d59a45!important;box-shadow:0 0 0 1px #d59a45!important;color:#f0b35b!important}input{max-width:100%;min-height:42px;padding:9px 10px;border:1px solid #46545d;border-radius:5px;background:#202c34;color:#e8e4dc;font:inherit}label{color:#c6cecb}a{color:inherit}@media(max-width:600px){body{padding:14px!important}button{max-width:100%}}");
+HTMLString += F("</style>");
   HTMLString += F("</head>");
   HTMLString += F("<body>");
   HTMLString += F("<h1>LED hodiny</h1>");
@@ -63,25 +56,25 @@ String RootHTMLString_2(){
   // 2. Teil des HTML-Strings
   HTMLString = F("<h2>Displej: ZAP / VYP / TEST / Úrovně jasu:</h2>");
   if (!Display) { 
-  HTMLString += CreateButton("Display ZAP",false,"mon","","110","10",""); 
-  HTMLString += CreateButton("Display VYP",true,"moff","","110","20","");
-  HTMLString += CreateButton("Display TEST",false,"","","110","20","disabled");} else {
-  HTMLString += CreateButton("Display ZAP",true,"mon","","110","10","");  
-  HTMLString += CreateButton("Display VYP",false,"moff","","110","20","");
-  HTMLString += CreateButton("Display TEST",false,"mdt","","110","20","");}
+  HTMLString += CreateButton("Display ZAP","mon","","110","10","");
+  HTMLString += CreateButton("Display VYP","moff","","110","20","");
+  HTMLString += CreateButton("Display TEST","","","110","20","disabled");} else {
+  HTMLString += CreateButton("Display ZAP","mon","","110","10","");
+  HTMLString += CreateButton("Display VYP","moff","","110","20","");
+  HTMLString += CreateButton("Display TEST","mdt","","110","20","");}
 
   if (!Display) {  
-  if (Brightness == "L1") {HTMLString += CreateButton("Úroveň",true,""," 1","80","10","disabled");} else {HTMLString += CreateButton("Úroveň",false,""," 1","80","10","disabled");}
-  if (Brightness == "L2") {HTMLString += CreateButton("Úroveň",true,""," 2","80","10","disabled");} else {HTMLString += CreateButton("Úroveň",false,""," 2","80","10","disabled");}
-  if (Brightness == "L3") {HTMLString += CreateButton("Úroveň",true,""," 3","80","10","disabled");} else {HTMLString += CreateButton("Úroveň",false,""," 3","80","10","disabled");}
-  if (Brightness == "L4") {HTMLString += CreateButton("Úroveň",true,""," 4","80","10","disabled");} else {HTMLString += CreateButton("Úroveň",false,""," 4","80","10","disabled");}
-  if (Brightness == "L5") {HTMLString += CreateButton("Úroveň",true,""," 5","80","10","disabled");} else {HTMLString += CreateButton("Úroveň",false,""," 5","80","10","disabled");}} 
+  HTMLString += CreateButton("Úroveň",""," 1","80","10","disabled");
+  HTMLString += CreateButton("Úroveň",""," 2","80","10","disabled");
+  HTMLString += CreateButton("Úroveň",""," 3","80","10","disabled");
+  HTMLString += CreateButton("Úroveň",""," 4","80","10","disabled");
+  HTMLString += CreateButton("Úroveň",""," 5","80","10","disabled");}
   else {
-  if (Brightness == "L1") {HTMLString += CreateButton("Úroveň",true,"mb1"," 1","80","10","");} else {HTMLString += CreateButton("Úroveň",false,"mb1"," 1","80","10","");}
-  if (Brightness == "L2") {HTMLString += CreateButton("Úroveň",true,"mb2"," 2","80","10","");} else {HTMLString += CreateButton("Úroveň",false,"mb2"," 2","80","10","");}
-  if (Brightness == "L3") {HTMLString += CreateButton("Úroveň",true,"mb3"," 3","80","10","");} else {HTMLString += CreateButton("Uroven",false,"mb3"," 3","80","10","");}
-  if (Brightness == "L4") {HTMLString += CreateButton("Úroveň",true,"mb4"," 4","80","10","");} else {HTMLString += CreateButton("Úroveň",false,"mb4"," 4","80","10","");}
-  if (Brightness == "L5") {HTMLString += CreateButton("Úroveň",true,"mb5"," 5","80","10","");} else {HTMLString += CreateButton("Úroveň",false,"mb5"," 5","80","10","");}}  
+  HTMLString += CreateButton("Úroveň","mb1"," 1","80","10","");
+  HTMLString += CreateButton("Úroveň","mb2"," 2","80","10","");
+  HTMLString += CreateButton("Uroven","mb3"," 3","80","10","");
+  HTMLString += CreateButton("Úroveň","mb4"," 4","80","10","");
+  HTMLString += CreateButton("Úroveň","mb5"," 5","80","10","");}
   HTMLString += F("<p></p>");
   return HTMLString;}
 
@@ -114,24 +107,24 @@ String RootHTMLString_4(){ // Status Doublepoint
   HTMLString = F("<h2>Dvojtečka v hodinách:</h2>");
   if (!Display) {
   if (DoublePointStatus == 2){
-  HTMLString += CreateButton("Blikání",true,"","","80","10","disabled");} else {
-  HTMLString += CreateButton("Blikání",false,"","","80","10","disabled");}
+  HTMLString += CreateButton("Blikání","","","80","10","disabled");} else {
+  HTMLString += CreateButton("Blikání","","","80","10","disabled");}
   if (DoublePointStatus == 1){
-  HTMLString += CreateButton("Trvale ZAP",true,"","","130","10","disabled");} else {
-  HTMLString += CreateButton("Trvale ZAP",false,"","","130","10","disabled");}
+  HTMLString += CreateButton("Trvale ZAP","","","130","10","disabled");} else {
+  HTMLString += CreateButton("Trvale ZAP","","","130","10","disabled");}
   if (DoublePointStatus == 0){
-  HTMLString += CreateButton("Trvale VYP",true,"","","130","10","disabled");} else {
-  HTMLString += CreateButton("Trvale VYP",false,"","","130","10","disabled");}  
+  HTMLString += CreateButton("Trvale VYP","","","130","10","disabled");} else {
+  HTMLString += CreateButton("Trvale VYP","","","130","10","disabled");}
   } else {
   if (DoublePointStatus == 2){
-  HTMLString += CreateButton("Blikání",true,"sdflash","","80","10","");} else {
-  HTMLString += CreateButton("Blikání",false,"sdflash","","80","10","");}
+  HTMLString += CreateButton("Blikání","sdflash","","80","10","");} else {
+  HTMLString += CreateButton("Blikání","sdflash","","80","10","");}
   if (DoublePointStatus == 1){
-  HTMLString += CreateButton("Trvale ZAP",true,"sdon","","130","10","");} else {
-  HTMLString += CreateButton("Trvale ZAP",false,"sdon","","130","10","");}
+  HTMLString += CreateButton("Trvale ZAP","sdon","","130","10","");} else {
+  HTMLString += CreateButton("Trvale ZAP","sdon","","130","10","");}
   if (DoublePointStatus == 0){
-  HTMLString += CreateButton("Trvale VYP",true,"sdoff","","130","10","");} else {
-  HTMLString += CreateButton("Trvale VYP",false,"sdoff","","130","10","");}}
+  HTMLString += CreateButton("Trvale VYP","sdoff","","130","10","");} else {
+  HTMLString += CreateButton("Trvale VYP","sdoff","","130","10","");}}
   HTMLString += F("<p></p>");
   HTMLString += F("<hr style=\"border-top: 3px solid #095484;margin-left: 0px;width: auto;\">");
   return HTMLString;}
@@ -143,23 +136,23 @@ String HTMLString = F("");
   // 5. Part of the HTML string
   HTMLString = F("<h2>Rychlost posouvání textu:</h2>"); 
   if (!Display) { 
-  if (ScrollTextTime == 60) {HTMLString += CreateButton("Úroveň",true,""," 1","80","10","disabled");} else {HTMLString += CreateButton("Úroveň",false,""," 1","80","10","disabled");}
-  if (ScrollTextTime == 55) {HTMLString += CreateButton("Úroveň",true,""," 2","80","10","disabled");} else {HTMLString += CreateButton("Úroveň",false,""," 2","80","10","disabled");}
-  if (ScrollTextTime == 50) {HTMLString += CreateButton("Úroveň",true,""," 3","80","10","disabled");} else {HTMLString += CreateButton("Úroveň",false,""," 3","80","10","disabled");}
-  if (ScrollTextTime == 45) {HTMLString += CreateButton("Úroveň",true,""," 4","80","10","disabled");} else {HTMLString += CreateButton("Úroveň",false,""," 4","80","10","disabled");}
-  if (ScrollTextTime == 40) {HTMLString += CreateButton("Úroveň",true,""," 5","80","10","disabled");} else {HTMLString += CreateButton("Úroveň",false,""," 5","80","10","disabled");}
-  if (ScrollTextTime == 35) {HTMLString += CreateButton("Úroveň",true,""," 6","80","10","disabled");} else {HTMLString += CreateButton("Úroveň",false,""," 6","80","10","disabled");}
-  if (ScrollTextTime == 30) {HTMLString += CreateButton("Úroveň",true,""," 7","80","10","disabled");} else {HTMLString += CreateButton("Úroveň",false,""," 7","80","10","disabled");}
-  if (ScrollTextTime == 25) {HTMLString += CreateButton("Úroveň",true,""," 8","80","10","disabled");} else {HTMLString += CreateButton("Úroveň",false,""," 8","80","10","disabled");} 
+  HTMLString += CreateButton("Úroveň",""," 1","80","10","disabled");
+  HTMLString += CreateButton("Úroveň",""," 2","80","10","disabled");
+  HTMLString += CreateButton("Úroveň",""," 3","80","10","disabled");
+  HTMLString += CreateButton("Úroveň",""," 4","80","10","disabled");
+  HTMLString += CreateButton("Úroveň",""," 5","80","10","disabled");
+  HTMLString += CreateButton("Úroveň",""," 6","80","10","disabled");
+  HTMLString += CreateButton("Úroveň",""," 7","80","10","disabled");
+  HTMLString += CreateButton("Úroveň",""," 8","80","10","disabled");
   } else { 
-  if (ScrollTextTime == 60) {HTMLString += CreateButton("Úroveň",true,"vlt1"," 1","80","10","");} else {HTMLString += CreateButton("Úroveň",false,"vlt1"," 1","80","10","");}
-  if (ScrollTextTime == 55) {HTMLString += CreateButton("Úroveň",true,"vlt2"," 2","80","10","");} else {HTMLString += CreateButton("Úroveň",false,"vlt2"," 2","80","10","");}
-  if (ScrollTextTime == 50) {HTMLString += CreateButton("Úroveň",true,"vlt3"," 3","80","10","");} else {HTMLString += CreateButton("Úroveň",false,"vlt3"," 3","80","10","");}
-  if (ScrollTextTime == 45) {HTMLString += CreateButton("Úroveň",true,"vlt4"," 4","80","10","");} else {HTMLString += CreateButton("Úroveň",false,"vlt4"," 4","80","10","");}
-  if (ScrollTextTime == 40) {HTMLString += CreateButton("Úroveň",true,"vlt5"," 5","80","10","");} else {HTMLString += CreateButton("Úroveň",false,"vlt5"," 5","80","10","");}
-  if (ScrollTextTime == 35) {HTMLString += CreateButton("Úroveň",true,"vlt6"," 6","80","10","");} else {HTMLString += CreateButton("Úroveň",false,"vlt6"," 6","80","10","");}
-  if (ScrollTextTime == 30) {HTMLString += CreateButton("Úroveň",true,"vlt7"," 7","80","10","");} else {HTMLString += CreateButton("Úroveň",false,"vlt7"," 7","80","10","");}
-  if (ScrollTextTime == 25) {HTMLString += CreateButton("Úroveň",true,"vlt8"," 8","80","10","");} else {HTMLString += CreateButton("Úroveň",false,"vlt8"," 8","80","10","");}}
+  HTMLString += CreateButton("Úroveň","vlt1"," 1","80","10","");
+  HTMLString += CreateButton("Úroveň","vlt2"," 2","80","10","");
+  HTMLString += CreateButton("Úroveň","vlt3"," 3","80","10","");
+  HTMLString += CreateButton("Úroveň","vlt4"," 4","80","10","");
+  HTMLString += CreateButton("Úroveň","vlt5"," 5","80","10","");
+  HTMLString += CreateButton("Úroveň","vlt6"," 6","80","10","");
+  HTMLString += CreateButton("Úroveň","vlt7"," 7","80","10","");
+  HTMLString += CreateButton("Úroveň","vlt8"," 8","80","10","");}
   HTMLString += F("<p></p>"); 
   HTMLString += F("<hr style=\"border-top: 3px solid #095484;margin-left: 0px;width: auto;\">");
   return HTMLString;}
@@ -170,10 +163,10 @@ String RootHTMLString_6(){ // Additional functions
 String HTMLString = F("");
 String EF = F("");
 if (EnhancedFunctions) {
-EF =  CreateButton("ZAP",true,"zfon","","80","10","");
-EF += CreateButton("VYP",false,"zfoff","","80","10","");} else {
-EF =  CreateButton("ZAP",false,"zfon","","80","10","");
-EF += CreateButton("VYP",true,"zfoff","","80","10","");}
+EF =  CreateButton("ZAP","zfon","","80","10","");
+EF += CreateButton("VYP","zfoff","","80","10","");} else {
+EF =  CreateButton("ZAP","zfon","","80","10","");
+EF += CreateButton("VYP","zfoff","","80","10","");}
 // 6. Part of the HTML string
 HTMLString = F("<h2>Doplňkové funkce &nbsp;ZAP / VYP: &nbsp;(Datum, Narozeniny)</h2>");
 HTMLString += EF; // Additional functions (date, birthdays) - ON/OFF
@@ -195,14 +188,14 @@ String OWMA = F("");
 // Show OpenWeatherMap Status or not
 if (AccessOpenWeatherMap) {
 if (WeatherFunctions) {
-OWMA =  CreateButton("ZAP",true,"owmfon","","80","10","");
-OWMA += CreateButton("VYP",false,"owmfoff","","80","10","");} else {
-OWMA =  CreateButton("ZAP",false,"owmfon","","80","10","");  
-OWMA += CreateButton("VYP",true,"owmfoff","","80","10","");}
+OWMA =  CreateButton("ZAP","owmfon","","80","10","");
+OWMA += CreateButton("VYP","owmfoff","","80","10","");} else {
+OWMA =  CreateButton("ZAP","owmfon","","80","10","");
+OWMA += CreateButton("VYP","owmfoff","","80","10","");}
 
 if (WeatherFunctions && StatusOpenWeatherMap != "enabled" && Display) {
-OWMA += CreateButton("POČASÍ",false,"aowmn","","80","10","");} else {
-OWMA += CreateButton("POČASÍ",false,"aowmn","","80","10","disabled");}
+OWMA += CreateButton("POČASÍ","aowmn","","80","10","");} else {
+OWMA += CreateButton("POČASÍ","aowmn","","80","10","disabled");}
 
 if (!WeatherFunctions) {StatusOpenWeatherMap = F("disable");} else {
 if (OWMAdjustChange) {StatusOpenWeatherMap = F("enabled"); OWMAdjustChange = false;}}
@@ -219,10 +212,10 @@ OWMA += "<a style=\"font-family:arial;color:#ff525a; font-size: 16px; font-weigh
 if (WeatherFunctions && !Display) {
 OWMA += F("<a style=\"font-family:arial;color:#ffcc00; font-size: 16px; margin-left: 40px;\">Stav: &nbsp;+++ Stahování údajů o počasí nepobíhá, když je displej vypnutý +++</a>");}
 } else {
-OWMA =  CreateButton("ZAP",false,"owmfon","","80","10","disabled");
-OWMA += CreateButton("VYP",true,"owmfoff","","80","10","disabled");
-OWMA += CreateButton("POČASÍ",false,"aowmn","","80","10","disabled");
-OWMA += F("<a style=\"font-family:arial;color:#ff525a;font-size: 16px; font-weight: bold; margin-left: 40px;\">OpenWeatherMap není aktivní !");}
+OWMA =  CreateButton("ZAP","owmfon","","80","10","disabled");
+OWMA += CreateButton("VYP","owmfoff","","80","10","disabled");
+OWMA += CreateButton("POČASÍ","aowmn","","80","10","disabled");
+OWMA += F("<a style=\"font-family:arial;color:#ff525a;font-size: 16px; font-weight: bold; margin-left: 40px;\">OpenWeatherMap není aktivní !</a>");}
 // 7. Part of the HTML string  
 HTMLString =  F("<h2>Zobrazit aktuální údaje o počasí z ---OpenWeatherMAP--- &nbsp; ZAP / VYP / POČASÍ / STAV:</h2>");
 HTMLString += OWMA;
@@ -231,17 +224,6 @@ HTMLString += F("<hr style=\"border-top: 3px solid #095484;margin-left: 0px;widt
 return HTMLString;}
 
 /********************************************************************************************************************************************************/
-
-String RootHTMLString_10() { // Settings from Captiv Portal
-String HTMLString = F("");
-// 10. Part of the HTML string  
-HTMLString = F("<h2>Nastavení z AP (Captivní portál):</h2>");
-HTMLString += F("<a href =\"/cpadjust\"><button class=\"button\" style=\"margin-right: 10px; height: 26px; width: 110px;\">Nastavení</button></a>");
-HTMLString += F("<p></p>");
-HTMLString += F("<hr style=\"border-top: 3px solid #095484;margin-left: 0px;width: auto;\">");
-return HTMLString;}
-
-/********************************************************************************************************************************************************/  
 
 String RootHTMLString_11() { // Softwareversion
 String HTMLString = F("");
@@ -252,11 +234,7 @@ rtime = runtime(); // Clock Runtime
 int ESPRAM = ESP.getFreeHeap() / 1024; // Check RAM
 String ESPCore = ESP.getCoreVersion() + "&nbsp; (LOLIN / WEMOS D1 mini)"; // Lolin (Wemos) D1 Mini Core Version
 // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-HTMLString += F("<a href =\"/reset\"><button class=\"button\" style=\"margin-right: 20px; height: 48px; width: 120px;color: red;float: right; font-size: 20px;\">Reset !</button></a>");
-HTMLString += F("<a href =\"/reboot\"><button class=\"button\" style=\"margin-right: 30px; height: 48px; width: 120px;color: blue;float: right; font-size: 18px;\">Restart</button></a>");
-HTMLString += F("<a><br /></a>");
-HTMLString += F("<a><br /></a>");
-HTMLString += F("<h6>*) - aktuálně vybráno</h6>");
+HTMLString += F("<div class=\"footer-actions\"><a href=\"/reset\"><button class=\"button danger\">Reset !</button></a><a href=\"/reboot\"><button class=\"button\">Restart</button></a></div>");
 HTMLString += F("</body>");
 HTMLString += F("</html>");
 return HTMLString;}
@@ -264,57 +242,9 @@ return HTMLString;}
 /********************************************************************************************************************************************************/ 
 
 void HTMLAnswer(String WebFunction) {
-String HTMLString = F("");
-String HTMLAnswerString = F("");  
-if (WebFunction == "MatrixOn") {HTMLAnswerString = F("LED Displej byl zapnut");} 
-if (WebFunction == "MatrixOff") {HTMLAnswerString = F("LED displej je vypnut");} 
-if (WebFunction == "MatrixIsOn") {HTMLAnswerString = F("LED display je již zapnutý");} 
-if (WebFunction == "MatrixIsOff") {HTMLAnswerString = F("LED displej je již vypnutý");}
-if (WebFunction == "RebootClock") {HTMLAnswerString = F("Když se vrátíte na domovskou stránku<br />, LED displaj se restartuje");}
-if (WebFunction == "DoublePointFlash") {HTMLAnswerString = F("Nyní bude blikat dvojtečka v hodinách.");} 
-if (WebFunction == "DoublePointOn") {HTMLAnswerString = F("Dvojtečka v hodinách je trvale zapnutá.");} 
-if (WebFunction == "DoublePointOff") {HTMLAnswerString = F("Dvojtečka v hodinách je trvale vypnutá.");} 
-if (WebFunction == "BrightnessLevel1") {HTMLAnswerString = F("Úroveň 1 jasu LED displeje byla aktivována");} 
-if (WebFunction == "BrightnessLevel2") {HTMLAnswerString = F("Úroveň 2 jasu LED displeje byla aktivována");} 
-if (WebFunction == "BrightnessLevel3") {HTMLAnswerString = F("Úroveň 3 jasu LED displeje byla aktivována");} 
-if (WebFunction == "BrightnessLevel4") {HTMLAnswerString = F("Úroveň 4 jasu LED displeje byla aktivována");} 
-if (WebFunction == "BrightnessLevel5") {HTMLAnswerString = F("Úroveň 5 jasu LED displeje byla aktivována");} 
-if (WebFunction == "ScrollTextTimeLevel1") {HTMLAnswerString = F("Úroveň 1 rychlosti posouvání textu byla aktivována");} 
-if (WebFunction == "ScrollTextTimeLevel2") {HTMLAnswerString = F("Úroveň 2 rychlosti posouvání textu byla aktivována");} 
-if (WebFunction == "ScrollTextTimeLevel3") {HTMLAnswerString = F("Úroveň 3 rychlosti posouvání textu byla aktivována");} 
-if (WebFunction == "ScrollTextTimeLevel4") {HTMLAnswerString = F("Úroveň 4 rychlosti posouvání textu byla aktivována");} 
-if (WebFunction == "ScrollTextTimeLevel5") {HTMLAnswerString = F("Úroveň 5 rychlosti posouvání textu byla aktivována");} 
-if (WebFunction == "ScrollTextTimeLevel6") {HTMLAnswerString = F("Úroveň 6 rychlosti posouvání textu byla aktivována");} 
-if (WebFunction == "ScrollTextTimeLevel7") {HTMLAnswerString = F("Úroveň 7 rychlosti posouvání textu byla aktivována");} 
-if (WebFunction == "ScrollTextTimeLevel8") {HTMLAnswerString = F("Úroveň 8 rychlosti posouvání textu byla aktivována");} 
-if (WebFunction == "WeatherFunctionsON1") {HTMLAnswerString = F("Funkce OpenWeatherMap byla zapnuta");}
-if (WebFunction == "WeatherFunctionsON2") {HTMLAnswerString = F("Funkce OpenWeatherMap je již zapnutá");}
-if (WebFunction == "WeatherFunctionsOFF")  {HTMLAnswerString = F("Funkce OpenWeatherMap Weather Data je již vypnutá");}
-if (WebFunction == "EnhancedFunctionsON1") {HTMLAnswerString = F("Doplňkové funkce byly aktivovány<br />(Datum, Narozeniny)");}
-if (WebFunction == "EnhancedFunctionsON2") {HTMLAnswerString = F("Doplňkové funkce jsou již zapnuté<br />(Datum, Narozeniny)");}
-if (WebFunction == "EnhancedFunctionsOFF") {HTMLAnswerString = F("Doplňkové funkce jsou již vypnuté<br />(Datum, Narozeniny)");}
-if (WebFunction == "DisplayCheck") {HTMLAnswerString = F("Probíhá test LED displeje. Čekejte prosím...");}
-if (WebFunction == "NoDisplayCheck") {HTMLAnswerString = F("********* Test displeje momentálně není možný. *********<br />Počkejte, až se znovu zobrazí čas.");}
-if (WebFunction == "ResetClockYes") {HTMLAnswerString = F("Když se vrátíte na domovskou stránku,<br />spustí se přístupový bod (Captivní portál).<br />a Nastavení jsou nastavena na výchozí.");}
-HTMLString = F("<!DOCTYPE html> <html lang='en-GB'>");
-HTMLString +=  F("<head>");
-HTMLString +=  F("<title>LED hodiny</title>");
-HTMLString +=  F("<meta http-equiv=\"content-type\" content=\"text/html; charset=utf-8\">");
-HTMLString +=  F("<style>");
-HTMLString +=   F("body { background-color: #585858; font-size: 36px; font-family: Arial, Helvetica, Sans-Serif; color: #F2F2F2; margin-left: 30px; }");
-HTMLString +=   F("h1 { color: #2ECCFA; margin-top: 30px; margin-bottom: 0px; }");
-HTMLString +=   F("h2 { font-size: 26px; margin-top: 0px; margin-bottom: 50px; }");
-HTMLString +=  F("</style>");
-HTMLString +=  F("</head>");
-HTMLString +=    F("<body>");
-HTMLString +=    F("<h1>LED hodiny</h1>");
-HTMLString +=    F("<a><br /></a>");
-HTMLString +=    "<h2>"+HTMLAnswerString+"</h2>";
-HTMLString +=    F("<a href =\"/\"><button class=\"button\" style=\"margin-left: 10px;height: 48px; width: 180px;font-size: 16px;\">zpět na domovskou stránku</button></a>");
-HTMLString +=  F("</body>");
-HTMLString +=    F("</html>"); 
-SendHTMLString(HTMLString); // Send HTMLString 
-HTMLString = F("");}
+server.sendHeader("Location", "/", true);
+server.send(303, "text/plain", "");
+}
 
 /********************************************************************************************************************************************************/
 
@@ -330,6 +260,7 @@ HTMLString += F("body { background-color: #585858; font-size: 36px; font-family:
 HTMLString += F("h1 { color: #2ECCFA; margin-top: 30px; margin-bottom: 0px; }");
 HTMLString += F("h2 { font-size: 22px; margin-top: 0px; margin-bottom: 50px; }");
 HTMLString += F("h3 { font-size: 16px; margin-top: 0px; margin-bottom: 50px; }");
+HTMLString += F("body{max-width:980px;margin:0 auto;padding:24px 20px 40px;background:#111820!important;color:#e8e4dc!important;font:16px/1.5 Arial,Helvetica,sans-serif!important}h1{color:#f0b35b!important;font-size:30px!important;font-weight:600}h2,h3{color:#f3eee6!important}button{width:auto!important;min-width:88px;min-height:34px;height:auto!important;white-space:nowrap;border:1px solid #46545d!important;border-radius:6px!important;background:#202c34!important;color:#e8e4dc!important;padding:6px 11px!important;font:600 14px Arial,Helvetica,sans-serif!important;cursor:pointer}button:hover{background:#2d3b44!important;border-color:#f0b35b!important}button.selected{border-color:#d59a45!important;box-shadow:0 0 0 1px #d59a45!important;color:#f0b35b!important}input{max-width:100%;min-height:42px;padding:9px 10px;border:1px solid #46545d;border-radius:5px;background:#202c34;color:#e8e4dc;font:inherit}label{color:#c6cecb}a{color:inherit}@media(max-width:600px){body{padding:14px!important}button{max-width:100%}}");
 HTMLString += F("</style>");
 HTMLString += F("</head>");
 HTMLString += F("<body>");
@@ -581,6 +512,7 @@ HTMLString += F("h2 { font-size: 18px; margin-top: 0px; margin-bottom: 10px; }")
 HTMLString += F("h3 { font-size: 24px; margin-top: 0px; margin-bottom: 10px; }");
 HTMLString += F("h4 { font-size: 14px; margin-top: 0px; margin-bottom: 1px; color: #ffcc00; float: right;}");
 HTMLString += F("h5 { color: white; font-size: 16px; margin-top: 0px; margin-bottom: 10px; }");
+HTMLString += F("body{max-width:980px;margin:0 auto;padding:24px 20px 40px;background:#111820!important;color:#e8e4dc!important;font:16px/1.5 Arial,Helvetica,sans-serif!important}h1{color:#f0b35b!important;font-size:30px!important;font-weight:600}h2,h3{color:#f3eee6!important}button{width:auto!important;min-width:88px;min-height:34px;height:auto!important;white-space:nowrap;border:1px solid #46545d!important;border-radius:6px!important;background:#202c34!important;color:#e8e4dc!important;padding:6px 11px!important;font:600 14px Arial,Helvetica,sans-serif!important;cursor:pointer}button:hover{background:#2d3b44!important;border-color:#f0b35b!important}button.selected{border-color:#d59a45!important;box-shadow:0 0 0 1px #d59a45!important;color:#f0b35b!important}input{max-width:100%;min-height:42px;padding:9px 10px;border:1px solid #46545d;border-radius:5px;background:#202c34;color:#e8e4dc;font:inherit}label{color:#c6cecb}a{color:inherit}@media(max-width:600px){body{padding:14px!important}button{max-width:100%}}");
 HTMLString += F("</style>");
 HTMLString += F("</head>");
 HTMLString += F("<body>");
@@ -610,11 +542,33 @@ else {PleaseWait();}}
 
 /********************************************************************************************************************************************************/
 
-String CreateButton(String BMark, bool Bselect, String BHRef, String Blevel, String Bwidth, String BRmargin, String Bdisable) {
+String CreateButton(String BMark, String BHRef, String Blevel, String Bwidth, String BRmargin, String Bdisable) {
 String HTMLString = F("");
-if (Bselect) {
-HTMLString  = "<a href =\"/"+BHRef+"\"><button class=\"button\" style=\"margin-right: "+BRmargin+"px; color: blue; height: 26px; width: "+Bwidth+"px;\" "+Bdisable+">"+BMark+Blevel+"*</button></a>";} else {
-HTMLString += "<a href =\"/"+BHRef+"\"><button class=\"button\" style=\"margin-right: "+BRmargin+"px; height: 26px; width: "+Bwidth+"px;\" "+Bdisable+">"+BMark+Blevel+"</button></a>";}
+bool selected = false;
+if (BHRef == "mon") selected = Display;
+else if (BHRef == "moff") selected = !Display;
+else if (BHRef == "mb1") selected = Brightness == "L1";
+else if (BHRef == "mb2") selected = Brightness == "L2";
+else if (BHRef == "mb3") selected = Brightness == "L3";
+else if (BHRef == "mb4") selected = Brightness == "L4";
+else if (BHRef == "mb5") selected = Brightness == "L5";
+else if (BHRef == "sdflash") selected = DoublePointStatus == 2;
+else if (BHRef == "sdon") selected = DoublePointStatus == 1;
+else if (BHRef == "sdoff") selected = DoublePointStatus == 0;
+else if (BHRef == "vlt1") selected = ScrollTextTime == 60;
+else if (BHRef == "vlt2") selected = ScrollTextTime == 55;
+else if (BHRef == "vlt3") selected = ScrollTextTime == 50;
+else if (BHRef == "vlt4") selected = ScrollTextTime == 45;
+else if (BHRef == "vlt5") selected = ScrollTextTime == 40;
+else if (BHRef == "vlt6") selected = ScrollTextTime == 35;
+else if (BHRef == "vlt7") selected = ScrollTextTime == 30;
+else if (BHRef == "vlt8") selected = ScrollTextTime == 25;
+else if (BHRef == "zfon") selected = EnhancedFunctions;
+else if (BHRef == "zfoff") selected = !EnhancedFunctions;
+else if (BHRef == "owmfon") selected = WeatherFunctions;
+else if (BHRef == "owmfoff") selected = !WeatherFunctions;
+String selectionClass = selected ? " selected" : "";
+HTMLString = "<a href=\"/"+BHRef+"\"><button class=\"button"+selectionClass+"\" style=\"margin-right: "+BRmargin+"px; height: 26px; width: "+Bwidth+"px;\" "+Bdisable+">"+BMark+Blevel+"</button></a>";
 return HTMLString;}
 
 /********************************************************************************************************************************************************/
@@ -776,7 +730,8 @@ if (server.method() == HTTP_POST) {
     HTMLString += F("h1 { font-size: 42px; color: #2ECCFA; margin-top: 50px; margin-bottom: 0px; }");
     HTMLString += F("h5 { font-size: 16px; color: #f5f5f5; text-align:center; margin-top: 0px; margin-bottom: 0px;}"); 
     HTMLString += F("h6 { font-size: 14px; color: #f5f5f5; text-align:center; margin-top: 0px; margin-bottom: 10px;}"); 
-    HTMLString += F("</style>");
+    HTMLString += F("body{max-width:980px;margin:0 auto;padding:24px 20px 40px;background:#111820!important;color:#e8e4dc!important;font:16px/1.5 Arial,Helvetica,sans-serif!important}h1{color:#f0b35b!important;font-size:30px!important;font-weight:600}h2,h3{color:#f3eee6!important}button{width:auto!important;min-width:88px;min-height:34px;height:auto!important;white-space:nowrap;border:1px solid #46545d!important;border-radius:6px!important;background:#202c34!important;color:#e8e4dc!important;padding:6px 11px!important;font:600 14px Arial,Helvetica,sans-serif!important;cursor:pointer}button:hover{background:#2d3b44!important;border-color:#f0b35b!important}button.selected{border-color:#d59a45!important;box-shadow:0 0 0 1px #d59a45!important;color:#f0b35b!important}input{max-width:100%;min-height:42px;padding:9px 10px;border:1px solid #46545d;border-radius:5px;background:#202c34;color:#e8e4dc;font:inherit}label{color:#c6cecb}a{color:inherit}@media(max-width:600px){body{padding:14px!important}button{max-width:100%}}");
+HTMLString += F("</style>");
     HTMLString += F("</head>");
     HTMLString += F("<body><main class='form-signin'>");
     HTMLString += F("<h1>LED hodiny</h1>");
@@ -805,7 +760,8 @@ if (server.method() == HTTP_POST) {
     HTMLString += F("h1 { font-size: 42px; color: #2ECCFA; margin-top: 50px; margin-bottom: 0px; }");
     HTMLString += F("h5 { font-size: 16px; color: #f5f5f5; text-align:center; margin-top: 0px; margin-bottom: 0px;}"); 
     HTMLString += F("h6 { font-size: 14px; color: #f5f5f5; text-align:center; margin-top: 0px; margin-bottom: 10px;}"); 
-    HTMLString += F("</style>");
+    HTMLString += F("body{max-width:980px;margin:0 auto;padding:24px 20px 40px;background:#111820!important;color:#e8e4dc!important;font:16px/1.5 Arial,Helvetica,sans-serif!important}h1{color:#f0b35b!important;font-size:30px!important;font-weight:600}h2,h3{color:#f3eee6!important}button{width:auto!important;min-width:88px;min-height:34px;height:auto!important;white-space:nowrap;border:1px solid #46545d!important;border-radius:6px!important;background:#202c34!important;color:#e8e4dc!important;padding:6px 11px!important;font:600 14px Arial,Helvetica,sans-serif!important;cursor:pointer}button:hover{background:#2d3b44!important;border-color:#f0b35b!important}button.selected{border-color:#d59a45!important;box-shadow:0 0 0 1px #d59a45!important;color:#f0b35b!important}input{max-width:100%;min-height:42px;padding:9px 10px;border:1px solid #46545d;border-radius:5px;background:#202c34;color:#e8e4dc;font:inherit}label{color:#c6cecb}a{color:inherit}@media(max-width:600px){body{padding:14px!important}button{max-width:100%}}");
+HTMLString += F("</style>");
     HTMLString += F("</head>");
     HTMLString += F("<body><main class='form-signin'>");
     HTMLString += F("<h1>LED hodiny</h1>");
@@ -850,7 +806,8 @@ if (server.method() == HTTP_POST) {
     HTMLString += F("h1 { font-size: 42px; color: #2ECCFA; margin-top: 50px; margin-bottom: 0px; }");   
     HTMLString += F("h5 { font-size: 16px; color: #f5f5f5; text-align:center; margin-top: 0px; margin-bottom: 0px;}"); 
     HTMLString += F("h6 { font-size: 14px; color: #f5f5f5; text-align:center; margin-top: 0px; margin-bottom: 10px;}"); 
-    HTMLString += F("</style>");
+    HTMLString += F("body{max-width:980px;margin:0 auto;padding:24px 20px 40px;background:#111820!important;color:#e8e4dc!important;font:16px/1.5 Arial,Helvetica,sans-serif!important}h1{color:#f0b35b!important;font-size:30px!important;font-weight:600}h2,h3{color:#f3eee6!important}button{width:auto!important;min-width:88px;min-height:34px;height:auto!important;white-space:nowrap;border:1px solid #46545d!important;border-radius:6px!important;background:#202c34!important;color:#e8e4dc!important;padding:6px 11px!important;font:600 14px Arial,Helvetica,sans-serif!important;cursor:pointer}button:hover{background:#2d3b44!important;border-color:#f0b35b!important}button.selected{border-color:#d59a45!important;box-shadow:0 0 0 1px #d59a45!important;color:#f0b35b!important}input{max-width:100%;min-height:42px;padding:9px 10px;border:1px solid #46545d;border-radius:5px;background:#202c34;color:#e8e4dc;font:inherit}label{color:#c6cecb}a{color:inherit}@media(max-width:600px){body{padding:14px!important}button{max-width:100%}}");
+HTMLString += F("</style>");
     HTMLString += F("</head>");
     HTMLString += F("<body><main class='form-signin'>");
     HTMLString += F("<h1LED hodiny</h1>");
@@ -887,7 +844,8 @@ if (server.method() == HTTP_POST) {
     HTMLString += F("h1 { font-size: 42px; color: #2ECCFA; margin-top: 50px; margin-bottom: 0px; }");
     HTMLString += F("h5 { font-size: 16px; color: #f5f5f5; text-align:center; margin-top: 0px; margin-bottom: 0px;}"); 
     HTMLString += F("h6 { font-size: 12px; color: #ffcc00; text-align:center; margin-top: 15px; margin-bottom: 15px;}");
-    HTMLString += F("</style>");
+    HTMLString += F("body{max-width:980px;margin:0 auto;padding:24px 20px 40px;background:#111820!important;color:#e8e4dc!important;font:16px/1.5 Arial,Helvetica,sans-serif!important}h1{color:#f0b35b!important;font-size:30px!important;font-weight:600}h2,h3{color:#f3eee6!important}button{width:auto!important;min-width:88px;min-height:34px;height:auto!important;white-space:nowrap;border:1px solid #46545d!important;border-radius:6px!important;background:#202c34!important;color:#e8e4dc!important;padding:6px 11px!important;font:600 14px Arial,Helvetica,sans-serif!important;cursor:pointer}button:hover{background:#2d3b44!important;border-color:#f0b35b!important}button.selected{border-color:#d59a45!important;box-shadow:0 0 0 1px #d59a45!important;color:#f0b35b!important}input{max-width:100%;min-height:42px;padding:9px 10px;border:1px solid #46545d;border-radius:5px;background:#202c34;color:#e8e4dc;font:inherit}label{color:#c6cecb}a{color:inherit}@media(max-width:600px){body{padding:14px!important}button{max-width:100%}}");
+HTMLString += F("</style>");
     HTMLString += F("</head>");
     HTMLString += F("<body><main class='form-signin'>");
     HTMLString += F("<form action='/cdof' method='post'>");
@@ -962,7 +920,8 @@ String HTMLString = F("");
     HTMLString += F("h1 { font-size: 42px; color: #2ECCFA; margin-top: 50px; margin-bottom: 0px; }");
     HTMLString += F("h5 { font-size: 16px; color: #f5f5f5; text-align:center; margin-top: 0px; margin-bottom: 0px;}"); 
     HTMLString += F("h6 { font-size: 14px; color: #f5f5f5; text-align:center; margin-top: 0px; margin-bottom: 10px;}"); 
-    HTMLString += F("</style>");
+    HTMLString += F("body{max-width:980px;margin:0 auto;padding:24px 20px 40px;background:#111820!important;color:#e8e4dc!important;font:16px/1.5 Arial,Helvetica,sans-serif!important}h1{color:#f0b35b!important;font-size:30px!important;font-weight:600}h2,h3{color:#f3eee6!important}button{width:auto!important;min-width:88px;min-height:34px;height:auto!important;white-space:nowrap;border:1px solid #46545d!important;border-radius:6px!important;background:#202c34!important;color:#e8e4dc!important;padding:6px 11px!important;font:600 14px Arial,Helvetica,sans-serif!important;cursor:pointer}button:hover{background:#2d3b44!important;border-color:#f0b35b!important}button.selected{border-color:#d59a45!important;box-shadow:0 0 0 1px #d59a45!important;color:#f0b35b!important}input{max-width:100%;min-height:42px;padding:9px 10px;border:1px solid #46545d;border-radius:5px;background:#202c34;color:#e8e4dc;font:inherit}label{color:#c6cecb}a{color:inherit}@media(max-width:600px){body{padding:14px!important}button{max-width:100%}}");
+HTMLString += F("</style>");
     HTMLString += F("</head>");
     HTMLString += F("<body><main class='form-signin'>");
     HTMLString += F("<h1>LED hodiny</h1>");
@@ -995,6 +954,7 @@ HTMLString += F("body { background-color: #585858; font-size: 32px; font-family:
 HTMLString += F("h1 { font-size: 64px; color: #2ECCFA; margin-top: 30px; margin-bottom: 0px; text-align: center;}");
 HTMLString += F("h2 { font-size: 48px; margin-top: 0px; margin-bottom: 10px; text-align: center;}");
 HTMLString += F("h3 { font-size: 36px; margin-top: 0px; margin-bottom: 10px; text-align: center;}");
+HTMLString += F("body{max-width:980px;margin:0 auto;padding:24px 20px 40px;background:#111820!important;color:#e8e4dc!important;font:16px/1.5 Arial,Helvetica,sans-serif!important}h1{color:#f0b35b!important;font-size:30px!important;font-weight:600}h2,h3{color:#f3eee6!important}button{width:auto!important;min-width:88px;min-height:34px;height:auto!important;white-space:nowrap;border:1px solid #46545d!important;border-radius:6px!important;background:#202c34!important;color:#e8e4dc!important;padding:6px 11px!important;font:600 14px Arial,Helvetica,sans-serif!important;cursor:pointer}button:hover{background:#2d3b44!important;border-color:#f0b35b!important}button.selected{border-color:#d59a45!important;box-shadow:0 0 0 1px #d59a45!important;color:#f0b35b!important}input{max-width:100%;min-height:42px;padding:9px 10px;border:1px solid #46545d;border-radius:5px;background:#202c34;color:#e8e4dc;font:inherit}label{color:#c6cecb}a{color:inherit}@media(max-width:600px){body{padding:14px!important}button{max-width:100%}}");
 HTMLString += F("</style>");
 HTMLString += F("</head>");
 HTMLString += F("<body>");
