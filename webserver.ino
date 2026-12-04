@@ -149,7 +149,7 @@ EF =  CreateButton("ZAP","zfon","","80","10","");
 EF += CreateButton("VYP","zfoff","","80","10","");} else {
 EF =  CreateButton("ZAP","zfon","","80","10","");
 EF += CreateButton("VYP","zfoff","","80","10","");}
-HTMLString = F("<h2>Doplňkové funkce &nbsp;ZAP / VYP: &nbsp;(Datum, Narozeniny)</h2>");
+HTMLString = F("<h2>Datum a Narozeniny:</h2>");
 HTMLString += EF;
 if (EnhancedFunctions && GreetingsToday && GT1 != "") {
 HTMLString += "<a style=\"font-family:arial; color: aqua; font-size: 16px; margin-left: 40px;\">ToDay: &nbsp;&nbsp;"+GT1+"</a>";} else {
