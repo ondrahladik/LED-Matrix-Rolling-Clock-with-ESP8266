@@ -142,17 +142,13 @@ String HTMLString = F("");
   HTMLString += CreateButton("Úroveň",""," 4","80","10","disabled");
   HTMLString += CreateButton("Úroveň",""," 5","80","10","disabled");
   HTMLString += CreateButton("Úroveň",""," 6","80","10","disabled");
-  HTMLString += CreateButton("Úroveň",""," 7","80","10","disabled");
-  HTMLString += CreateButton("Úroveň",""," 8","80","10","disabled");
   } else { 
   HTMLString += CreateButton("Úroveň","vlt1"," 1","80","10","");
   HTMLString += CreateButton("Úroveň","vlt2"," 2","80","10","");
   HTMLString += CreateButton("Úroveň","vlt3"," 3","80","10","");
   HTMLString += CreateButton("Úroveň","vlt4"," 4","80","10","");
   HTMLString += CreateButton("Úroveň","vlt5"," 5","80","10","");
-  HTMLString += CreateButton("Úroveň","vlt6"," 6","80","10","");
-  HTMLString += CreateButton("Úroveň","vlt7"," 7","80","10","");
-  HTMLString += CreateButton("Úroveň","vlt8"," 8","80","10","");}
+  HTMLString += CreateButton("Úroveň","vlt6"," 6","80","10","");}
   HTMLString += F("<p></p>"); 
   HTMLString += F("<hr style=\"border-top: 3px solid #095484;margin-left: 0px;width: auto;\">");
   return HTMLString;}
@@ -227,13 +223,6 @@ return HTMLString;}
 
 String RootHTMLString_11() { // Softwareversion
 String HTMLString = F("");
-String rtime = F("");
-rtime = runtime(); // Clock Runtime
-// ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-// int ESPRAM = ESP.getMaxFreeBlockSize() / 1024;  // Check RAM
-int ESPRAM = ESP.getFreeHeap() / 1024; // Check RAM
-String ESPCore = ESP.getCoreVersion() + "&nbsp; (LOLIN / WEMOS D1 mini)"; // Lolin (Wemos) D1 Mini Core Version
-// ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 HTMLString += F("<div class=\"footer-actions\"><a href=\"/reset\"><button class=\"button danger\">Reset !</button></a><a href=\"/reboot\"><button class=\"button\">Restart</button></a></div>");
 HTMLString += F("</body>");
 HTMLString += F("</html>");
@@ -383,42 +372,32 @@ if (SerialMonitor) {Serial.println("Uroven jasu "+String(BLInt)+" enabled");}
 
 // Adjust the Speed of the Scrolling Text
 void ScrollTextTimeLevel1() {
-SetScrollTimeAndLevel(60,1);}
+SetScrollTimeAndLevel(55,1);}
 
 /********************************************************************************************************************************************************/
 
 void ScrollTextTimeLevel2() { 
-SetScrollTimeAndLevel(55,2); }
+SetScrollTimeAndLevel(50,2); }
 
 /********************************************************************************************************************************************************/
 
 void ScrollTextTimeLevel3() { 
-SetScrollTimeAndLevel(50,3);}
+SetScrollTimeAndLevel(45,3);}
 
 /********************************************************************************************************************************************************/
 
 void ScrollTextTimeLevel4() {
-SetScrollTimeAndLevel(45,4);}
+SetScrollTimeAndLevel(40,4);}
 
 /********************************************************************************************************************************************************/
 
 void ScrollTextTimeLevel5() {  
-SetScrollTimeAndLevel(40,5);}
+SetScrollTimeAndLevel(35,5);}
 
 /********************************************************************************************************************************************************/
 
 void ScrollTextTimeLevel6() { 
-SetScrollTimeAndLevel(35,6);}
-
-/********************************************************************************************************************************************************/
-
-void ScrollTextTimeLevel7() {  
-SetScrollTimeAndLevel(30,7);}
-
-/********************************************************************************************************************************************************/
-
-void ScrollTextTimeLevel8() {
-SetScrollTimeAndLevel(25,8);}
+SetScrollTimeAndLevel(30,6);}
 
 /********************************************************************************************************************************************************/
 
@@ -555,14 +534,12 @@ else if (BHRef == "mb5") selected = Brightness == "L5";
 else if (BHRef == "sdflash") selected = DoublePointStatus == 2;
 else if (BHRef == "sdon") selected = DoublePointStatus == 1;
 else if (BHRef == "sdoff") selected = DoublePointStatus == 0;
-else if (BHRef == "vlt1") selected = ScrollTextTime == 60;
-else if (BHRef == "vlt2") selected = ScrollTextTime == 55;
-else if (BHRef == "vlt3") selected = ScrollTextTime == 50;
-else if (BHRef == "vlt4") selected = ScrollTextTime == 45;
-else if (BHRef == "vlt5") selected = ScrollTextTime == 40;
-else if (BHRef == "vlt6") selected = ScrollTextTime == 35;
-else if (BHRef == "vlt7") selected = ScrollTextTime == 30;
-else if (BHRef == "vlt8") selected = ScrollTextTime == 25;
+else if (BHRef == "vlt1") selected = ScrollTextTime == 55;
+else if (BHRef == "vlt2") selected = ScrollTextTime == 50;
+else if (BHRef == "vlt3") selected = ScrollTextTime == 45;
+else if (BHRef == "vlt4") selected = ScrollTextTime == 40;
+else if (BHRef == "vlt5") selected = ScrollTextTime == 35;
+else if (BHRef == "vlt6") selected = ScrollTextTime == 30;
 else if (BHRef == "zfon") selected = EnhancedFunctions;
 else if (BHRef == "zfoff") selected = !EnhancedFunctions;
 else if (BHRef == "owmfon") selected = WeatherFunctions;
@@ -942,13 +919,11 @@ HTMLString += F("</style>");
 
 void PleaseWait() {
 // Please wait, show page
-String RefreshTime = F("5"); // Refresh the website after X seconds
 String HTMLString;
 HTMLString = F("<!DOCTYPE html><html lang='en-GB'>");
 HTMLString += F("<head>");
 HTMLString += F("<title>LED hodiny</title>");
 HTMLString += F("<meta http-equiv=\"content-type\" content=\"text/html; charset=utf-8\">");
-// HTMLString += F("<meta http-equiv=\"refresh\" content=\""+RefreshTime+"\">");
 HTMLString += F("<style>");
 HTMLString += F("body { background-color: #585858; font-size: 32px; font-family: Arial, Helvetica, Sans-Serif; color: #F2F2F2; text-align: center;}");
 HTMLString += F("h1 { font-size: 64px; color: #2ECCFA; margin-top: 30px; margin-bottom: 0px; text-align: center;}");

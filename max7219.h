@@ -21,16 +21,6 @@
 
 byte scr[NUM_MAX*8 + 8]; // +8 for scrolled char
 
-void sendCmd(int addr, byte cmd, byte data)
-{
-  digitalWrite(CS_PIN, LOW);
-  for (int i = NUM_MAX-1; i>=0; i--) {
-    shiftOut(DIN_PIN, CLK_PIN, MSBFIRST, i==addr ? cmd : 0);
-    shiftOut(DIN_PIN, CLK_PIN, MSBFIRST, i==addr ? data : 0);
-  }
-  digitalWrite(CS_PIN, HIGH);
-}
-
 void sendCmdAll(byte cmd, byte data)
 {
   digitalWrite(CS_PIN, LOW);
@@ -39,11 +29,6 @@ void sendCmdAll(byte cmd, byte data)
     shiftOut(DIN_PIN, CLK_PIN, MSBFIRST, data);
   }
   digitalWrite(CS_PIN, HIGH);
-}
-
-void refresh(int addr) {
-  for (int i = 0; i < 8; i++)
-    sendCmd(addr, i + CMD_DIGIT0, scr[addr * 8 + i]);
 }
 
 void refreshAllRot270() {
@@ -103,8 +88,6 @@ void clr() {for (int i = 0; i < NUM_MAX*8; i++) scr[i] = 0;}
 
 void scrollLeft() {for(int i=0; i < NUM_MAX*8+7; i++) scr[i] = scr[i+1];}
 
-void invert() {for (int i = 0; i < NUM_MAX*8; i++) scr[i] = ~scr[i];}
-
 void initMAX7219()
 {
   pinMode(DIN_PIN, OUTPUT);
@@ -118,14 +101,4 @@ void initMAX7219()
   sendCmdAll(CMD_SHUTDOWN, 0);
   clr();
   refreshAll();
-}
-
-void contrast() //autobrightness
-{
-  int lumina = analogRead(A0);         //autobrightness (+3.3V ---|==10k==|---A0---|GND (niq_ro)
-    lumina = map(lumina, 0, 1023, 0, 4); //brightness 0-4
-    //Serial.print("brightness = ");
-    //Serial.print(lumina);
-    //Serial.println (" / 4");
-    sendCmdAll(CMD_INTENSITY, lumina);
 }

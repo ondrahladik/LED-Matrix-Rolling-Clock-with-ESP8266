@@ -97,16 +97,6 @@ RunText = false;
 
 // =======================================================================
 
-void printStringWithShift2(const char* s, int shiftDelay){
-if (!RunText) { 
-RunText = true; 
-  while (*s) {
-    printCharWithShift2(*s, shiftDelay);
-    s++;}
-RunText = false;}  }
-
-// =======================================================================
-
 void printStringWithShift3(const char* s, int shiftDelay){
 if (!RunText) { 
 RunText = true;  

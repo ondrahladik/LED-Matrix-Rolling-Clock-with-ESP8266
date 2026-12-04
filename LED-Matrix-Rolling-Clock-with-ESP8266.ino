@@ -76,7 +76,6 @@ bool GreetingsToday = false;
 bool ResetNow = false; // For Clock Reset
 bool RebootNow = false; // For Clock Reboot
 
-uint16_t bootTime; // Start Time LED Matrix Clock
 
 String DisplayOnTime = "";
 String DisplayOffTime = "";
@@ -85,7 +84,6 @@ String FDOffTime = "";
 String Brightness = "L1";
 bool MEP = false;
 bool OWMAdjustChange = false;
-bool NAAdjustChange = false;
 bool ClockWiFiConnectFail = false; // false standard
 bool SIC = false; // Scroll In Clock 
 
@@ -124,7 +122,6 @@ byte digtrans[MAX_DIGITS] = {0};
 int dots = 0;
 unsigned long dotTime = 0;
 unsigned long hwsTime = 0;
-unsigned long hwsTime1 = 0;
 int dx = 0;
 int dy = 0;
 byte del = 0;
@@ -317,8 +314,6 @@ void setup() {
   server.on("/vlt4", ScrollTextTimeLevel4);
   server.on("/vlt5", ScrollTextTimeLevel5);
   server.on("/vlt6", ScrollTextTimeLevel6);
-  server.on("/vlt7", ScrollTextTimeLevel7);
-  server.on("/vlt8", ScrollTextTimeLevel8);
 
   // Activate/deactivate additional Functions
   server.on("/zfon", EnhancedFunctionsOn);
@@ -358,8 +353,7 @@ void setup() {
   Serial.println(DateString);
   Serial.println(F(""));}
 
-  //saveing millis after setup for Runtime Modul - WLAN connection OK - start the clock
-  bootTime = millis();} else { 
+  } else {
   // ++++ If WiFi connection failed ++++
   if (ssid != ""){ 
   if (SerialMonitor) {Serial.println(F("Pripojeni WiFi se nezdarilo!"));}  
@@ -384,7 +378,6 @@ void setup() {
 void loop() {  
 if (ssid == "") {getTimeLocal(); server.handleClient();} else {
 
-// contrast(); //AutoBrightness
 
  // Switch the Display on and off using a Push Button
  if (!await) {MatrixButtonOnOff();} 

@@ -32,7 +32,7 @@ Or changing over Webinterface right bottom of the root site.
 # Webinterface
 
 The watch also uses a web interface to make settings.   
-The call is made via the IP address of the clock or "http://ledmatrixclock.local" 
+The call is made via the IP address of the clock or http://ledmatrixclock.local
 
 # Video
 

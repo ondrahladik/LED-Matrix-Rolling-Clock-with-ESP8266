@@ -21,7 +21,7 @@ if (OwnerFirstName != "" && OwnerGender != "" && OwnerBirthday != "" &&
   }
   GreetingsToday = true;
   if (SerialMonitor) {Serial.println("Dobre: " + GT);}
-  SIC == true; // for ScrollIn Clock
+  SIC = true; // for ScrollIn Clock
   if (Display) {printStringWithShift(GT.c_str(), ScrollTextTime);}
 }
 }
@@ -165,14 +165,15 @@ if (SerialMonitor) {Serial.println(F("Nacist nastaveni hodin ..."));}
   // ScrollText Speed
   if (LittleFS.exists("/status_scrolltexttime.txt")){
   String STT = SetupLoad("status_scrolltexttime.txt");
-  if (STT == "25") {ScrollTextTime = 25;} // Level 8
-  if (STT == "30") {ScrollTextTime = 30;} // Level 7
-  if (STT == "35") {ScrollTextTime = 35;} // Level 6
-  if (STT == "" || STT == "40") {ScrollTextTime = 40;} // Default = Level 5
-  if (STT == "45") {ScrollTextTime = 45;} // Level 4
-  if (STT == "50") {ScrollTextTime = 50;} // Level 3
-  if (STT == "55") {ScrollTextTime = 55;} // Level 2
-  if (STT == "60") {ScrollTextTime = 60;}} else {ScrollTextTime = 40;} // Level 1 - Level 5 
+  if (STT == "25") {ScrollTextTime = 30; SetupSave("status_scrolltexttime.txt", "30");}
+  else if (STT == "30") {ScrollTextTime = 30;}
+  else if (STT == "35") {ScrollTextTime = 35;}
+  else if (STT == "" || STT == "40") {ScrollTextTime = 40;}
+  else if (STT == "45") {ScrollTextTime = 45;}
+  else if (STT == "50") {ScrollTextTime = 50;}
+  else if (STT == "55") {ScrollTextTime = 55;}
+  else if (STT == "60") {ScrollTextTime = 55; SetupSave("status_scrolltexttime.txt", "55");}}
+  else {ScrollTextTime = 40;}
   
   // Additional functions ON/OFF
   if (LittleFS.exists("/status_enhancedfunctions.txt")){
@@ -475,44 +476,9 @@ APStart = 0;}}} // "Reset Access Point" Button counter every 2 minutes
 
 // *************************************************************************************************
 
-void Download() {
-if (ClockStart) { 
-char dl = char('~' + 24); //  // Arrow down for Download   
-printCharWithShift(dl,ScrollTextTime-10);
-printCharWithShift(' ',ScrollTextTime-10);
-printCharWithShift(dl,ScrollTextTime-10);
-printCharWithShift(' ',ScrollTextTime-10);
-printCharWithShift(dl,ScrollTextTime-10);
-printCharWithShift(' ',ScrollTextTime-10);}}
-
-// *************************************************************************************************
-
-void DownloadComplet() {
-if (ClockStart) { 
-// Advertisement clear    
-clr(); 
-refreshAll();}}
-
-// ********************** Routine by freddy64 ******************************************************
-
-String runtime() {
-  static uint8_t rolloverCounter = 0;
-  static uint32_t lastMillis = 0;
-  uint32_t currentMillis = millis() - bootTime;
-  if (currentMillis < lastMillis) {       // check millis overflow
-    rolloverCounter++;}
-  lastMillis = currentMillis;
-  uint32_t secs = (0xFFFFFFFF / 1000 ) * rolloverCounter + (currentMillis / 1000);
-  char buf[20];
-  sprintf(buf, "%ld %s %02ld:%02ld:%02ld", secs / 86400, (secs < 86400 || secs > 172800) ? "Days" : "Day", secs / 3600 % 24, secs / 60 % 60, secs % 60);
-  return buf;}
-
-// ************************************************************************************************
-
 void ResetClock() {
 APStart = 0; // Reset
 swait = true; // no more Website Handling
-bool IsFileExist = false; // Reset
 if (LittleFS.exists("/ssid.txt")){  
 LittleFS.remove("/ssid.txt");}
 if (LittleFS.exists("/ssid-passwd.txt")){  
@@ -593,24 +559,6 @@ server.sendHeader("Pragma", "no-cache");
 server.sendHeader("Expires", "-1");  
 server.send(200, "text/html", SHTMLString);
 SHTMLString = F("");} // String leeren
-
-// *************************************************************************************************
-
-void StringBytes(String myString) { // Check how much memory a string occupies.
-unsigned int len = myString.length() + 1;
-byte buff[len];
-String GesBuff;
-int gesBuff = 0;
-myString.getBytes(buff, len);
-if (SerialMonitor) {Serial.print(F("Velikost retezce v bytech: "));}
-for (int i = 0; i < len; i++){
-if (SerialMonitor) {  
-GesBuff = Serial.println(buff[i]);}
-gesBuff += GesBuff.toInt();}
-if (SerialMonitor) {
-Serial.println(F("+++++++"));
-Serial.println(gesBuff);
-Serial.println(F("+++++++"));}}
 
 // *************************************************************************************************
 

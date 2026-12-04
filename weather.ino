@@ -2,7 +2,6 @@
 const char *weatherHost = "api.openweathermap.org";
 void getWeatherData() { 
 bool FailConnect;
-int ESPMaxFreeBlockSize; 
 WiFiClient client; // WLAN Client  
 HTTPClient http;  
 OWMLastConnectionDateTime = FormatedDateTimeEN(true); // Connection Time;
@@ -31,10 +30,8 @@ Serial.println(F("Stahovani udajů o pocasi – cekejte prosim ..."));}
     doc.garbageCollect();
 
     // Assign Weather Data
-    String weatherMain = doc["weather"]["main"];
     String weatherLocation = doc["name"];
     WeatherLocation = weatherLocation;
-    String country = doc["sys"]["country"];
     temp = doc["main"]["temp"];
     humidity =  doc["main"]["humidity"];
     int pressure = doc["main"]["pressure"];
@@ -72,7 +69,6 @@ Serial.println(F("Stahovani udajů o pocasi – cekejte prosim ..."));}
 
     weatherString = "      +++        Aktualni udaje o pocasi pro " + String(cleanText(weatherLocation)) + ":    ---    "; // City Name
     WPweatherString = "+++ Aktualní udaje o počasí pro " + String(weatherLocation) + ":    ---    "; // City Name
-    //weatherString += String(country); // Country code
     weatherString += "Teplota:   " + ATemperature + String(deg) + "C    ---    "; //Temperature
     WPweatherString += "Teplota:   " + ATemperature + "°C    ---    "; //Temperature
     // weatherString += " TempMin.: " + String(tempMin, 1) + " " + deg + "C "; //Temperature Min
