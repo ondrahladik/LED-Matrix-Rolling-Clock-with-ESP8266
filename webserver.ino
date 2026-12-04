@@ -194,7 +194,7 @@ OWMA =  CreateButton("ZAP","owmfon","","80","10","disabled");
 OWMA += CreateButton("VYP","owmfoff","","80","10","disabled");
 OWMA += CreateButton("POČASÍ","aowmn","","80","10","disabled");
 OWMA += F("<a style=\"font-family:arial;color:#ff525a;font-size: 16px; font-weight: bold; margin-left: 40px;\">OpenWeatherMap není aktivní !</a>");}
-HTMLString =  F("<h2>Zobrazit aktuální údaje o počasí z OpenWeatherMAP:</h2>");
+HTMLString =  F("<h2>Aktuální počasí z OpenWeatherMAP:</h2>");
 HTMLString += OWMA;
 HTMLString += F("<p></p>");
 HTMLString += F("<hr style=\"border-top: 3px solid #095484;margin-left: 0px;width: auto;\">");
