@@ -437,7 +437,7 @@ HTMLString +=    F("<body>");
 HTMLString +=    F("<h1>LED hodiny</h1>");
 HTMLString +=    F("<a><br /></a>");
 HTMLString +=    "<h2>"+HTMLAnswerString+"</h2>";
-HTMLString +=    F("<a href =\"/\"><button class=\"button\" style=\"margin-left: 10px;height: 48px; width: 180px;font-size: 16px;\">zpět na domovskou stránku/button></a>");
+HTMLString +=    F("<a href =\"/\"><button class=\"button\" style=\"margin-left: 10px;height: 48px; width: 180px;font-size: 16px;\">zpět na domovskou stránku</button></a>");
 HTMLString +=  F("</body>");
 HTMLString +=    F("</html>"); 
 SendHTMLString(HTMLString); // Send HTMLString 
@@ -1011,7 +1011,7 @@ if (server.method() == HTTP_POST) {
     HTMLString += F("<br/>");
     HTMLString += F("<h6>Neplatný záznam(y) – prosím opravte!</h6>");
     HTMLString += F("<br/>");
-    HTMLString += F("<a href =\"/cdof\"><button>zpět na domovskou stránku</button></a>");
+    HTMLString += F("<a href =\"/\"><button>zpět na domovskou stránku</button></a>");
     HTMLString += F("</main>");
     HTMLString += F("</body>");
     HTMLString += F("</html>");

@@ -197,7 +197,7 @@ if (server.method() == HTTP_POST) {
     HTMLString += F("<br/>");
     HTMLString += F("<h6>Neplatné položky – prosím opravte!</h6>");
     HTMLString += F("<br/>");
-    HTMLString += F("<a href =\"/dhtcalibrate\"><button>Zpět/button></a>");
+    HTMLString += F("<a href =\"/dhtcalibrate\"><button>Zpět</button></a>");
     HTMLString += F("</main>");
     HTMLString += F("</body>");
     HTMLString += F("</html>");
