@@ -23,7 +23,6 @@ printStringWithShift("           ",ScrollTextTime);
 sendCmdAll(CMD_SHUTDOWN,1); // Display on  
 } // Switch on Display when off  
 printStringWithShift("        +++       Hodiny se restartuji      +++           ",ScrollTextTime); 
-digitalWrite(HWLEDPin, LOW); // LED off 
 ESP.restart();} // Restart Clock
 if (littleFSInit && ResetNow) {ResetClock();}}} // Settings to Standard - WLAN Access Data will be deleted
 
@@ -33,33 +32,6 @@ String RootHTMLString_1(){
 /* &nbsp = Space | <meta http-equiv=\"refresh\" content=\"60\">\ = Refresh all 60 sec*/ 
 String RefreshTime = F("60"); // Refresh Website after X seconds
   String HTMLString = F("");
-   String InTempOnOff1 = F("");
-    String InTempOnOff2 = F("");
-
-    CheckInHumidity(); // Indoor Humidity measurement
-
-  // Display Indoor Temperature YES/NO (DHT11 or DHT22)
-  if (InTempCounter < 5) {
-  if (InTempOffset == "999") {InTempValue = "0";} else {InTempValue = InTempMessure();} // Temperature measurement 
-  if (InTempValue != "-") {
-  IntInTempValue = InTempValue.toInt();  
-  if (IntInTempValue < 10) {
-  InTempOnOff1 = F("id= 'Bvalue'>Teplota v hodinach:");  
-  } else {
-  if (IntInTempValue >= 10 && IntInTempValue <= 28) {InTempOnOff1 = F("id= 'Gvalue'>Teplota v hodinach:");} else {  
-  InTempOnOff1 =  F("id= 'Rvalue'>Teplota v hodinach:");}}
-  if (InHumMessage == "") { 
-  InTempOnOff2 =  F("<a href =\"/tempvalue\"><button class=\"button\" style=\"margin-right: 10px; margin-left: 3px; height: 42px; width: 150px; font-size: 14px; color: blue\">Zobrazit vnitřní teplotu</button></a>");} else {
-  InTempOnOff2 =  F("<a href =\"/tempvalue\"><button class=\"button\" style=\"margin-right: 10px; margin-left: 3px; height: 42px; width: 150px; font-size: 14px; color: blue\">Zobrazit vnitřní teplotu</button></a>"); 
-  InTempOnOff2 += "<h9>"+InHumMessage+"</h9>";}
-  InTempOnOff2 += F("<p></p>");
-  InTempOnOff2 += F("<hr style=\"border-top: 3px solid #095484;margin-left: 0px;width: auto;\">");
-  } else {InTempOnOff1 = F("");
-          InTempOnOff1 = F("");}
-  } else {InTempOnOff1 = F("");
-          InTempOnOff2 = F("");
-          InTempValue = F("!");}
-
   // Check HTML Substring
 // 1. Part of the HTML string
   HTMLString = F("<!DOCTYPE html><html lang='en-GB'>"); 
@@ -77,17 +49,11 @@ String RefreshTime = F("60"); // Refresh Website after X seconds
   HTMLString += F("h6 { font-size: 14px; margin-top: 0px; margin-bottom: 0px; color: #2ECCFA;}");
   HTMLString += F("h7 { font-size: 14px; margin-top: 0px; margin-bottom: 0px; color: #ffcc00;}");
   HTMLString += F("h8 { font-size: 14px; margin-top: 0px; margin-bottom: 0px; color: #f74f4f; font-weight: bold;}");
-  HTMLString += F("h9 { font-size: 18px; margin-left: 80px; margin-top: 0px; margin-bottom: 0px; color: #f79d36; font-weight: bold;}");
-  HTMLString += F("#Rvalue {color: #FC3A30;}");
-  HTMLString += F("#Gvalue {color: lime;}");
-  HTMLString += F("#Bvalue {color: #2ECCFA;}");
   HTMLString += F("</style>");
   HTMLString += F("</head>");
   HTMLString += F("<body>");
   HTMLString += F("<h1>LED hodiny</h1>");
   HTMLString += F("<hr style=\"border-top: 3px solid #095484;margin-left: 0px;width: auto;\">");
-  HTMLString += "<h5 "+InTempOnOff1+"</h5>";
-  HTMLString += InTempOnOff2;
   return HTMLString;}
 
 /********************************************************************************************************************************************************/
@@ -328,16 +294,6 @@ rtime = runtime(); // Clock Runtime
 int ESPRAM = ESP.getFreeHeap() / 1024; // Check RAM
 String ESPCore = ESP.getCoreVersion() + "&nbsp; (LOLIN / WEMOS D1 mini)"; // Lolin (Wemos) D1 Mini Core Version
 // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-// 11. Part of the HTML string    
-HTMLString = "<h7>Verze softwaru: &nbsp;"+LMCVersion+"</h7>";
-HTMLString += F("<a><br /></a>");
-HTMLString += "<h7>Verze hardwaru: &nbsp;"+ESPCore+"</h7>";
-HTMLString += F("<a><br /></a>");
-if (ESPRAM > 5) {
-HTMLString += "<h7>Volná paměť: &nbsp;&nbsp;"+String(ESPRAM)+" kB / 64 kB</h7>";} else {
-HTMLString += "<h8>Volná paměť: &nbsp;&nbsp;"+String(ESPRAM)+" kB / 64 kB (Nebezpečí! - příliš málo)</h8>";}
-HTMLString += F("<a><br /></a>");
-HTMLString += "<h7>Doba běhu hodin: &nbsp;&nbsp;"+rtime+"</h7>";
 HTMLString += F("<a href =\"/reset\"><button class=\"button\" style=\"margin-right: 20px; height: 48px; width: 120px;color: red;float: right; font-size: 20px;\">Reset !</button></a>");
 HTMLString += F("<a href =\"/reboot\"><button class=\"button\" style=\"margin-right: 30px; height: 48px; width: 120px;color: blue;float: right; font-size: 18px;\">Restart</button></a>");
 HTMLString += F("<a><br /></a>");
@@ -406,7 +362,6 @@ HTMLString +=    F("<a href =\"/\"><button class=\"button\" style=\"margin-left:
 HTMLString +=  F("</body>");
 HTMLString +=    F("</html>"); 
 SendHTMLString(HTMLString); // Send HTMLString 
-CheckInHumidity(); // Indoor Humidity measurement
 HTMLString = F("");}
 
 /********************************************************************************************************************************************************/
@@ -434,7 +389,6 @@ HTMLString += F("<a href =\"/\"><button class=\"button\" style=\"margin-left: 10
 HTMLString += F("</body>");
 HTMLString += F("</html>"); 
 SendHTMLString(HTMLString); // Send HTMLString 
-CheckInHumidity(); // Indoor Humidity measurement
 HTMLString = F("");} else {PleaseWait();}}
 
 /********************************************************************************************************************************************************/
@@ -462,7 +416,6 @@ HTMLString += F("<a href =\"/\"><button class=\"button\" style=\"margin-left: 10
 HTMLString += F("</body>");
 HTMLString += F("</html>"); 
 SendHTMLString(HTMLString); // Send HTMLString 
-CheckInHumidity(); // Indoor Humidity measurement
 HTMLString = F("");} else {PleaseWait();}}
 
 /********************************************************************************************************************************************************/
@@ -481,7 +434,6 @@ ClockScrollIn(); // Clock scroll in
 MyWaitLoop(100); // short wait
 HTMLAnswer("MatrixOn");
 Display = true; MEP = false; await = false;} else {HTMLAnswer("MatrixIsOn");}
-CheckInHumidity(); // Indoor Humidity measurement
 } else {PleaseWait();}}}
 
 /********************************************************************************************************************************************************/
@@ -502,7 +454,6 @@ SText = Politeness(true);} else {SText = Politeness(false);}
 printStringWithShift(SText.c_str(),ScrollTextTime);
 printStringWithShift("           ",ScrollTextTime);  
 sendCmdAll(CMD_SHUTDOWN,0); await = false;} else {HTMLAnswer("MatrixIsOff");} // Display off
-CheckInHumidity(); // Indoor Humidity measurement
 } else {PleaseWait();}}
 
 /********************************************************************************************************************************************************/
@@ -789,7 +740,6 @@ HTMLString += F("<a><br /></a>");
 HTMLString += F("</body>");
 HTMLString += F("</html>");
 SendHTMLString(HTMLString); // Send HTMLString
-CheckInHumidity(); // Indoor Humidity measurement
 HTMLString = F("");
 if (SerialMonitor) {Serial.println(F("Vyvola se nastaveni z pristupoveho bodu (Captivni portal)."));}}
 else {PleaseWait();}}
@@ -830,7 +780,6 @@ HTMLString = F("<!DOCTYPE html> <html lang='en-GB'>\
   </body>\
     </html>");  
 SendHTMLString(HTMLString); // Send HTMLString
-CheckInHumidity(); // Indoor Humidity measurement
 HTMLString = F("");
 } else {PleaseWait();}}
 
@@ -874,7 +823,6 @@ HTMLString = F("<!DOCTYPE html> <html lang='en-GB'>\
   </body>\
     </html>"); 
 SendHTMLString(HTMLString); // Send HTMLString
-CheckInHumidity(); // Indoor Humidity measurement
 HTMLString = F("");}
 
 /********************************************************************************************************************************************************/
@@ -1054,11 +1002,9 @@ if (server.method() == HTTP_POST) {
     // Restart trigger
     if (!Display) {sendCmdAll(CMD_SHUTDOWN, 1);} // Switch on Display when off
     printStringWithShift("        +++       Hodiny se restartují      +++           ",ScrollTextTime);
-    digitalWrite(HWLEDPin, LOW); // LED off
     ESP.restart();  
     } 
     SendHTMLString(HTMLString); // Send HTMLString 
-    CheckInHumidity(); // Indoor Humidity measurement
     } // Ende Inputerror
   } else {  
     // Settings
@@ -1108,15 +1054,10 @@ String MDCShow = "      "+String(MDC)+String(MDC)+String(MDC)+String(MDC);
 HTMLAnswer("DisplayCheck");
 printStringWithShift3(MDCShow.c_str(),ScrollTextTime);
 HandleOTAandWebServer();  // OTA and Web Server query
-digitalWrite(HWLEDPin, HIGH); // Check LED
 MyWaitLoop(8000); // Short wait (8 seconds)
 HandleOTAandWebServer();  // OTA and Web Server query
 printStringWithShift3("      ",ScrollTextTime);
 HandleOTAandWebServer();  // OTA and Web Server query
-InHumidityStatus = CheckInHumidity(); // Indoor Humidity measurement
-if (InHumidityStatus != "FAIL") {
-if (InHumidityStatus != "MIN" && InHumidityStatus != "MAX") {
-digitalWrite(HWLEDPin, LOW);}} else {digitalWrite(HWLEDPin, LOW);}
 ClockScrollIn(); // Scroll the time in the Display 
 await = false; 
 } else {HTMLAnswer("NoDisplayCheck");}}
@@ -1172,7 +1113,6 @@ String HTMLString = F("");
     HTMLString += F("</body>");
     HTMLString += F("</html>");
     SendHTMLString(HTMLString); // Send HTMLString
-    CheckInHumidity(); // Indoor Humidity measurement
  HTMLString = F("");}
 
 // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -1204,7 +1144,6 @@ HTMLString += F("<a href =\"/\"><button class=\"button\" style=\"margin-left: 10
 HTMLString += F("</body>");
 HTMLString += F("</html>");
 server.send(200, "text/html", HTMLString); 
-CheckInHumidity(); // Indoor Humidity measurement 
 Serial.println(F("Čekejte prosím ..."));}
 
 // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

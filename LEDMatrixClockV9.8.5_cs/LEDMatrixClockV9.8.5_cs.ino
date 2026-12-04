@@ -3,13 +3,12 @@
  ** Date:    February 2024                                                                **
  ** Version: 9.8.5 (English-UK) - without Holidays                                        ** 
  ** Board:   LOLIN (WEMOS) D1 R2 und mini                                                 **  
- ** Sensor:  DHT11 or DHT22                                                               **
  ** LED:     3mm Yellow                                                                   **  
  ** Website: https://github.com/ammerscm68/LED-Matrix-Rolling-Clock-with-ESP8266          **  
  ** Lizenz:  Creative Commons Zero v1.0 Universal                                         **
  *******************************************************************************************
 */
-String LMCVersion = "9.8.5 cs";
+
 /************************( Importing the libraries )************************/
 
 #include <ESP8266WiFi.h>                    // Install via library
@@ -24,7 +23,6 @@ String LMCVersion = "9.8.5 cs";
 #include <WiFiUdp.h>
 #include <string.h>
 #include "LedControl.h"                     // Install via library
-#include <DHTesp.h>                         // DHT-11 / DHT-22 Temperature Sensor - Install via library
 
 ESP8266WebServer server(80); // Webserver on Port 80     border-radius: 50\%
 
@@ -58,10 +56,6 @@ int APIPA1 = 192; int APIPA2 = 168; int APIPA3 = 4; int APIPA4 = 1; // Default =
 int ScrollClockTime  = 80; // Scroll Delay when the Time is Animated    80 = Default
 // #############################################################################################################################################
 
-// #################### Temperature and Humidity Sensor (DHT 11 oder DHT 22) ###################################################################
-bool DHT11Sensor = true; // true = DHT11  /  false = DHT22   Sensor    (Output the Temperature in Celsius)
-// #############################################################################################################################################
-
 // ########################## Show a Ghost at Midnight #########################################################################################
 bool MidnightGhost = true; // true = show a ghost at midnight / false= not show a ghost at midnight
 // #############################################################################################################################################
@@ -71,8 +65,6 @@ bool SerialMonitor = false; // Serial-Monitor   true = On / false = Off
 // #############################################################################################################################################
 
 // ############################################################################################################################################# 
-int MinComfortHum = 32; // Minimum Comfort Humidity (default = 32)  - Value in %
-int MaxComfortHum = 68; // Maximum comfort Humidity (default = 68)  - Value in %
 // #############################################################################################################################################
 
 // ########################### !!!!!!!!!!! #####################################################################################################
@@ -81,17 +73,15 @@ bool FormatFileSystem = false; // true = Deletes all stored Files in the Filesys
 
 // #############################################################################################################################################
 const int PushButtonPin = D3; // Hardware-PushButton-Pin (D3 = GPIO 0)
-const int HWLEDPin = D5; // LED Pin for to High Humidty Warning (D5 = GPIO 14)
 // #############################################################################################################################################
 
-// ###### Display Times for "OpenWeatherMAP" and "NewsAPI" as well as Indoor/Outdoor Temperature and Humidity (DHT-Sensor) ####
-// ********** Minute 0 is Reserved for Evaluating the Humidity - Do not use it! ***********
+// ###### Display Times for "OpenWeatherMAP" and "NewsAPI" ##############################################################
 
 // Actions every 3 Minutes
 int OnlyTempViewTimeCount = 6; // Number of Times
-String OnlyTempViewTime[] = {"3","12","21","36","48","57"}; // Only Show Indoor and Outdoor Temperature (Minute)
+String OnlyTempViewTime[] = {"3","12","21","36","48","57"}; // Show outdoor temperature (Minute)
 int OnlyHumViewTimeCount = 5; // Number of Times
-String OnlyHumViewTime[] = {"6","24","33","39","51"}; // Only Display Indoor and Outdoor Air Humidity (Minute)
+String OnlyHumViewTime[] = {"6","24","33","39","51"}; // Display outdoor air humidity (Minute)
 int DateNewsViewTimeCount = 5; // Number of Times
 String DateNewsViewTime[] = {"9","18","27","42","54"}; // Current Date, Greetings and News (Minute) 
 int FullWeatherViewTimeCount = 3; // Number of Times
@@ -101,14 +91,13 @@ String FullWeatherViewTime[] = {"15","30","45"}; // Full Weather (Minute)
 /*int OnlyTempViewTimeCount = 3; // Number of Times
 String OnlyTempViewTime[] = {"20", "35", "50"}; // Only Show Indoor and Outdoor Temperature (Minute)
 int OnlyHumViewTimeCount = 3; // Number of Times
-String OnlyHumViewTime[] = {"5", "30", "55"}; // Only Display Indoor and Outdoor Air Humidity (Minute)
+String OnlyHumViewTime[] = {"5", "30", "55"}; // Display outdoor air humidity (Minute)
 int DateNewsViewTimeCount = 3; // Number of Times
 String DateNewsViewTime[] = {"10", "25", "40"}; // Current Date, Greetings and News (Minute) 
 int FullWeatherViewTimeCount = 2; // Number of Times
 String FullWeatherViewTime[] = {"15", "45"}; // Full Weather (Minute)*/
 //##############################################################################################################################################
 
-DHTesp dht; // DHT Sensor for Temperature Measurement Inside (default = D1)
 
 String ssid = "";       // SSID of local network 
 String TempSSID = "";   // Temp SSID of local network 
@@ -169,8 +158,6 @@ String weatherString = "";
 String WPweatherString = "";
 String ATemp = "";
 String AHum = "";
-String InHumMessage = "";
-String InHumidityStatus = "";
 String DateString = "";
 String cip = "";
 String cip2 = "";
@@ -237,21 +224,7 @@ bool NewsAPIFunction = true; // Current News Function ON / OFF - Default = ON (N
 int StartStopServers = 0;
 int APStart = 0;
 bool ClockStart = true;
-int IntInTempValue = -1;
-int IntInHumValue = -1;
 int humidity = -1; // Humidity of OpenWeatherMAP
-int InTempCounter = 0; // Indoor Temperature Counter
-int InHumCounter = 0; // Humidity
-String InTempValue = "-"; // Indoor Temperature
-String InHumValue = ""; // Humidity
-// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-String InTempOffset = "";   // Please Refer Captive Portal
-String InHumOffset = "";    // Please Refer Captive Portal
-int InTempOffsetInt = -1;  // Offset Indoor Temperature  (Example : -1 = offset --> -1 Grad   or   +1 = offset --> +1 Grad - in Captive Portal)
-int InHumOffsetInt = -1;  // Offset Indoor Huminity  (Example : -1 = offset --> -1%   or   +1 = offset --> +1% - in Captive Portal)
-// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-String LastInTempMessureDateTime = "n/a";
 
 /***************************************** ( Setup ) ****************************************/
 void setup() {
@@ -265,12 +238,6 @@ void setup() {
 // pinMode(A0, INPUT); 
   // Initialize Button
    pinMode(PushButtonPin, INPUT_PULLUP); // (default PushButtonPin = D3)
-  // Initialize LEDclock
-   pinMode(HWLEDPin, OUTPUT); // (default HWLEDPin = D5)
-   // Connect DHT sensor to GPIO 5 (D1) - Indoor Temperature and Humidity Sensor
-   if (DHT11Sensor) {// DHT 11 Sensor
-   dht.setup(5, DHTesp::DHT11);} else { // DHT 22 Sensor
-   dht.setup(5, DHTesp::DHT22);}
 // #####################################################################################
 
   // LEDControl.h
@@ -279,7 +246,6 @@ void setup() {
 
    if (SerialMonitor) {
    Serial.println(F("*** LED-Matrix-Clock ***"));
-   Serial.println("   (Verze: "+LMCVersion+")");
    Serial.println(F(""));
    Serial.println("Number Max7219 Module: "+String(lc.getDeviceCount())); // LEDControl.h
    Serial.println(F(""));}
@@ -341,7 +307,7 @@ void setup() {
   ArduinoOTA.onProgress([](unsigned int progress, unsigned int total) {
   if (SerialMonitor) {Serial.printf("Progress: %u%%\r", (progress / (total / 100)));}});
   ArduinoOTA.onError([](ota_error_t error) {(void)error; 
-  digitalWrite(HWLEDPin, LOW); ESP.restart();}); // Restart on OTA Error
+  ESP.restart();}); // Restart on OTA Error
   // Now start Arduino now OTA/DNS
   ArduinoOTA.begin();
   // Start TCP (HTTP) Server
@@ -407,42 +373,6 @@ void setup() {
   Serial.println(F(""));
   Serial.println(F(""));}
 
-  if (InTempOffset == "999") {InTempValue = "0"; InHumValue = "0";} else {
-  // Check Whether DHT Sensor is Connected (3 attempts)
-  // Check Temperature
-   for (int i=0; i <= 3; i++){
-   InTempValue = InTempMessure();
-   MyWaitLoop(100);
-   if (InTempValue != "-") {
-   break;}} 
-   // Check Humity
-   for (int i=0; i <= 3; i++){
-   InHumValue = InHumMessure();
-   MyWaitLoop(100);
-   if (InHumValue != "-") {
-   break;}} 
-
-  if (InTempValue == "-") {InTempValue = "!";}
-
-  if (InTempValue != "!" && InHumValue != "-") {
-  if (SerialMonitor) {Serial.println(F(""));} 
-  if (DHT11Sensor) { 
-  if (SerialMonitor) {Serial.println("DHT11 Senzor je pripojen. ("+InTempValue+"°C)");}} else {
-  if (SerialMonitor) {Serial.println("DHT22 Senzor je pripojen. ("+InTempValue+"°C)");}}  
-  if (SerialMonitor) {Serial.println(F(""));}} else {
-  if ((InTempValue != "!" && InHumValue == "-") || (InTempValue == "!" && InHumValue != "-")) {
-  InHumValue = F("!");    
-  if (SerialMonitor) {
-  Serial.println(F(""));  
-  Serial.println(F("Porucha DHT snímače !"));
-  Serial.println(F(""));}} else {
-  InHumValue = F("!"); 
-  if (SerialMonitor) {
-  Serial.println(F(""));  
-  Serial.println(F("Neni pripojen snimac DHT"));
-  Serial.println(F(""));}
-  if (SerialMonitor) {Serial.println(F(""));}}}}
-
     // Web server - if the link is wrong, back to the Homepage
   server.onNotFound(SiteNotFound);
 
@@ -503,11 +433,6 @@ void setup() {
   // Restart the Clock
   server.on("/reboot", RebootClock); 
 
-  // Indoor Temperature Measurement
-  if (InTempValue != "!" && InHumValue != "-") {
-  server.on("/tempvalue", DHTHTML); 
-  server.on("/dhtcalibrate", DHTSensorCalibrate);}  
-
   // View API Keys
   server.on("/cpadjust", GetAdjustments); 
 
@@ -537,42 +462,6 @@ void setup() {
   printStringWithShift("        +++  Pripojeni WiFi se nezdarilo !  +++           ",ScrollTextTime);
   MyWaitLoop(100);} // short Pause
   else { 
-  if (InTempOffset == "999") {InTempValue = "0"; InHumValue = "0";} else {  
-  // Before starting the Access Point - Check Whether DHT Sensor is connected (3 attempts)
-    // Check Temperature
-   for (int i=0; i <= 3; i++){
-   InTempValue = InTempMessure();
-   MyWaitLoop(500);
-   if (InTempValue != "-") {
-   break;}}
-   // Check Humity
-   for (int i=0; i <= 3; i++){
-   InHumValue = InHumMessure();
-   MyWaitLoop(100);
-   if (InHumValue != "-") {
-   break;}} 
-
-  if (InTempValue == "-") {InTempValue = F("!");}
-
-  if (InTempValue != "!" && InHumValue != "-") {
-  if (SerialMonitor) {Serial.println(F(""));} 
-  if (DHT11Sensor) { 
-  if (SerialMonitor) {Serial.println("DHT11 Senzor je pripojen. ("+InTempValue+"°C)");}} else {
-  if (SerialMonitor) {Serial.println("DHT22 Senzor je pripojen. ("+InTempValue+"°C)");}}  
-  if (SerialMonitor) {Serial.println(F(""));}} else {
-  if ((InTempValue != "!" && InHumValue == "-") || (InTempValue == "!" && InHumValue != "-")) {
-  InHumValue = F("!");    
-  if (SerialMonitor) {
-  Serial.println(F(""));  
-  Serial.println(F("Porucha snimace DHT !"));
-  Serial.println(F(""));}} else {
-  InHumValue = F("!"); 
-  if (SerialMonitor) {
-  Serial.println(F(""));  
-  Serial.println(F("Neni pripojen snimac DHT"));
-  Serial.println(F(""));}
-  if (SerialMonitor) {Serial.println(F(""));}}}}
-
   // No saved Data - Start Access Point (Captive Portal).
   if (SerialMonitor) {  
   Serial.println(F("Zapinam AP ... [LED-Matrix-Clock]")); 
@@ -639,7 +528,6 @@ if (ssid == "") {getTimeLocal(); server.handleClient();} else {
   if (StartFail) {if (SerialMonitor) {Serial.println(F("Hodiny se restartuji..."));}
   if (!Display) {sendCmdAll(CMD_SHUTDOWN, 1);} // Switch on Display when off
   printStringWithShift("        +++       Hodiny se restartuji      +++           ",ScrollTextTime); 
-  digitalWrite(HWLEDPin, LOW); // LED turn off
   ESP.restart();} // Restart the Clock if there are WiFi problems
 
 if (!await) {
@@ -671,15 +559,6 @@ Greetings(true); // First, greetings and Holidays if available
 sendCmdAll(CMD_SHUTDOWN,0); // Display switch off
 if (DoublePointStatus == 0)
 {dots = 0;} else {dots = 1;}  // Doublepoint Status
-// First regular measurement when sensor ready 
-InHumidityStatus = CheckInHumidity(); // Indoor Humidity measurement
-if (InHumidityStatus != "FAIL") {
-// Show whether LED is OK
-if (InTempOffset != "999") {digitalWrite(HWLEDPin, HIGH);} // LED switch on 
-MyWaitLoop(100);
-if (InHumidityStatus != "MIN" && InHumidityStatus != "MAX") { 
-digitalWrite(HWLEDPin, LOW);} else {
-if (IsPushover) {PushOverAlert(InHumidityStatus);}}} else {digitalWrite(HWLEDPin, LOW);}
 ClockScrollIn(); // Scroll the time in the Display 
 await = false;} // Start of the clock - End
 
@@ -707,7 +586,6 @@ await = false;} // Start of the clock - End
   if (WatchOwner1FirstName != "") { 
   SText = Politeness(true);} else {SText = Politeness(false);}
   printStringWithShift(SText.c_str(),ScrollTextTime);
-  digitalWrite(HWLEDPin, LOW); // LED off then on 
   sendCmdAll(CMD_SHUTDOWN,0); // Matrix switch off
   if (SerialMonitor) {Serial.println("Matrix vypnuty v "+ String(h) + ":" + String(m));} 
   PDP = false; // Doublepoint permanently off again when flashing mode
@@ -730,70 +608,18 @@ await = false;} // Start of the clock - End
   ClockScrollIn(); // Scroll the Time in the Display
   if (SerialMonitor) {Serial.println("Matrix zapnuty v "+ String(h) + ":" + String(m));} 
   Display = true;
-  CheckInHumidity();  // Indoor Humidity measurement
   await = false;}}
 
   // ******************** Begin actual Program *******************************
   if (Display) {
   if (GoMatrixAction()) { // No more Actions 10 minutes before the Matrix switches off automatically!
                           // (for Safe switching off of the Matrix - No possible overlap with an Action)
-  // Evaluation of the Humidity on the Hour if the Sensor is installed
-  if  (String(m)+":"+String(s) == "0:9") { 
-  InHumidityStatus = CheckInHumidity(); // Indoor Humidity measurement
-  if (InHumidityStatus != "FAIL") {   
-  PDP = true; // Doublepoint on     
-  await = true; 
-  // Indoor Humidity too low
-  if (InHumidityStatus == "MIN") { 
-  for (int i=0; i <= 1; i++) { // Repeat message 2x
-  printStringWithShift("        +++       Upozorneni: Vlhkost v miste hodin je prílis nizka... !      +++           ",ScrollTextTime);
-  MyWaitLoop(2500);}
-  if (IsPushover) {PushOverAlert(InHumidityStatus);}  // Send PushOver Message
-  ClockScrollIn();}
-  if (InHumidityStatus == "MAX") {   
-  MyWaitLoop(1500);  
-  // Indoor Humidity too high
-  for (int i=0; i <= 1; i++){ // Repeat message 2x
-  printStringWithShift("        +++       Upozorneni: Vlhkost v miste hodin je prílis vysoka...!      +++           ",ScrollTextTime);
-  MyWaitLoop(2500);}
-  if (IsPushover) {PushOverAlert(InHumidityStatus);}  // Send PushOver Message
-  ClockScrollIn();}
-  if (InHumidityStatus != "NORMAL") {digitalWrite(HWLEDPin, LOW);} 
-  PDP = false; // Doublepoint permanently off again when flashing mode
-  await = false;}}
-
-  // // only Indoor and Outdoor Temperature --- 3x per Hour (default)
-  if ((InTempValue != "-" && InTempValue != "!") || WeatherFunctions) {
+  // Outdoor Temperature --- 3x per Hour (default)
+  if (WeatherFunctions) {
   for (int i=0; i <= OnlyTempViewTimeCount; i++){
   if  (String(m)+":"+String(s) == OnlyTempViewTime[i]+":10") {PDP = true;} // Doublepoint on
   if  (String(m)+":"+String(s) == OnlyTempViewTime[i]+":11") {    
     await = true;
-     // *** Indoor Temperature ***
-    if (InTempValue != "-" && InTempValue != "!") { // DHT active
-    if (InTempCounter < 5) {
-    if (InTempOffset == "999") {InTempValue = "0";} else {InTempValue = InTempMessure();}  // Temperature measurement 
-    MyWaitLoop(100); // short wait
-    String InTempString = "";
-    if (InTempValue != "-") {
-    IntInTempValue = InTempValue.toInt();  
-    if (InTempCounter > 0) {InTempCounter = 0;} // Variable Reset
-    if (IntInTempValue < 0) {
-    InTempValue.replace("-", String(SM)); // Replace Minus with "short" Minus
-    if (IntInTempValue > -10) {
-    InTempString = "           Vnitrni teplota:          "+String(IT) + " " + InTempValue + deg + "C ";} else {
-    InTempString = "           Vnitrni teplota:          "+String(IT2) + " " + InTempValue + deg + "C";}} else {
-    if (IntInTempValue > 9) {  
-    InTempString = "           Vnitrni teplota:          "+String(IT) + " " + InTempValue + deg + "C ";} else {
-    InTempString = "           Vnitrni teplota:          "+String(IT) + "  " + InTempValue + deg + "C ";}} 
-    SIC = true; // ScrollIn Clock
-    if (InTempOffset != "999") {printStringWithShift(InTempString.c_str(), ScrollTextTime); // Display Indoor Temperature
-    MyWaitLoop(10000); // short wait (10 sek. - default)
-    printStringWithShift("             ", ScrollTextTime);} // Let the inside Temperature run from the display
-    } else {InTempCounter += 1;} // inc
-    } else {if (SerialMonitor) {Serial.println(F("Senzor DHT je vypnuty nebo poskozeny"));}
-    digitalWrite(HWLEDPin, LOW); // LED turn off
-    InTempValue = F("-");}} else {digitalWrite(HWLEDPin, LOW);} // LED turn off
-
     // *** Outdoor Temperature ***
     if (WeatherFunctions && AccessOpenWeatherMap){
     getWeatherData(); // Get current weather data (download)
@@ -805,27 +631,12 @@ await = false;} // Start of the clock - End
     PDP = false; // Doublepoint permanently off again when flashing mode
     await = false;}}}
 
-  // Only Indoor and Outdoor Air Humidity --- 3x per Hour (default)
-  if ((InHumValue != "-" && InHumValue != "!") || WeatherFunctions) {
+  // Outdoor Air Humidity --- 3x per Hour (default)
+  if (WeatherFunctions) {
   for (int i=0; i <= OnlyHumViewTimeCount; i++){
   if  (String(m)+":"+String(s) == OnlyHumViewTime[i]+":10") {PDP = true;} // Doublepoint on
   if  (String(m)+":"+String(s) == OnlyHumViewTime[i]+":11") { 
     await = true;
-    // *** Indoor Air Humidity ***
-    InHumidityStatus = CheckInHumidity(); // Innenluftfeuchte Messen
-    if (InHumidityStatus != "FAIL") {   
-    String InHumString = "";
-    if (IntInHumValue > 99) {
-    InHumString = "           Vnitrni vlhkost:          "+ String(IL2) + " " + InHumValue + " %";} else {
-    if (IntInHumValue < 10) {
-    InHumString = "           Vnitrni vlhkost:           "+ String(IL) + "  " + InHumValue + " % ";} else {    
-    InHumString = "           Vnitrni vlhkost:          "+ String(IL) + " " + InHumValue + " % ";}}
-    SIC = true; // ScrollIn Clock
-    if (InTempOffset != "999") {printStringWithShift(InHumString.c_str(), ScrollTextTime); // Indoor Humidity measurement
-    MyWaitLoop(10000); // short wait (10 sec. - default)
-    printStringWithShift("             ", ScrollTextTime);} // Let the inside Outdoor Humidity run from the display
-    } else {if (SerialMonitor) {Serial.println(F("Senzor DHT je vypnuty nebo poskozeny"));}}
-
     // *** Outdoor Air Humidity ***
     if (WeatherFunctions && AccessOpenWeatherMap){
     getWeatherData();  // Get current Weather Data (download)
@@ -843,7 +654,6 @@ await = false;} // Start of the clock - End
   if  (String(m)+":"+String(s) == DateNewsViewTime[i]+":10") {PDP = true;} // Doublepoint on      
   if  (String(m)+":"+String(s) == DateNewsViewTime[i]+":11") { 
     await = true;
-    CheckInHumidity(); // Indoor Humidity measurement
     if (NewsAPIFunction && AccessNewsAPI) {getNews();} // get actual News
 
     // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -860,7 +670,6 @@ await = false;} // Start of the clock - End
     // NewsAPI Messages 
     // Show Message on Matrix Display if no Greetings
     if (!GreetingsToday && NewsAPIFunction && AccessNewsAPI) {
-    CheckInHumidity(); // Indoor Humidity measurement
     if (APINews != "") {
     SIC = true; // ScrollIn Clock  
     printStringWithShift(APINews.c_str(), ScrollTextTime);}} // Show News
@@ -876,7 +685,6 @@ await = false;} // Start of the clock - End
   if  (String(m)+":"+String(s) == FullWeatherViewTime[i]+":10") {PDP = true;} // Doublepoint on   
   if  (String(m)+":"+String(s) == FullWeatherViewTime[i]+":11") { 
   await = true;
-  CheckInHumidity(); // Indoor Humidity measurement
   getWeatherData(); // Get current Weather Data (download)
   printStringWithShift(weatherString.c_str(), ScrollTextTime);
   ClockScrollIn(); // ScrollIn Clock 

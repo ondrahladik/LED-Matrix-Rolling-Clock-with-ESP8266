@@ -1,10 +1,6 @@
 // Special Characters  (Font: font[])
-char IL  = '~' + 1; // Sign for Indoor Humidity
-char IT  = '~' + 2; // Indoor Temperature Sign
 char AL  = '~' + 3; // Sign for Outdoor Humidity
 char AT  = '~' + 4; // Sign for Outdoor Temperature
-char IL2 = '~' + 5; // Sign for Indoor Humidity for > 99
-char IT2 = '~' + 6; // Sign for Indoor Temperature for Sub-Zero Temperatures
 char AT2 = '~' + 7; // Sign for Outdoor Temperature for Sub-Zero Temperatures
 char SM  = '~' + 8; // Sign - Short Minus --> for Sub-Zero Temperatures at Indoor and Outdoor Temperatures
 char Face = '~' + 21; // A Face Sign
@@ -258,12 +254,12 @@ const uint8_t font[] PROGMEM = {7,
 3, B01000001, B00110110, B00001000, B00000000, B00000000, B00000000, // }
 4, B00001000, B00000100, B00001000, B00000100, B00000000, B00000000, // ~
 
-6, B00001001, B00001111, B00001001, B01110000, B00100000, B01110000, // IH = Indoor Air Humidity
-6, B00001001, B00001111, B00001001, B00010000, B11110000, B00010000, // IT = Indoor Temperature
+0, B00000000, B00000000, B00000000, B00000000, B00000000, B00000000, // Reserved glyph slot
+0, B00000000, B00000000, B00000000, B00000000, B00000000, B00000000, // Reserved glyph slot
 5, B00000110, B00001001, B11101001, B01000110, B11100000, B00000000, // OH = Outdoor Air Humidity
 6, B00000110, B00001001, B00001001, B00010110, B11110000, B00010000, // OT = Outdoor Temperature
-5, B00001001, B00001111, B11101001, B01000000, B11100000, B00000000, // IH = Indoor Air Humidity for > 99
-6, B00000000, B00001001, B00001111, B00011001, B11110000, B00010000, // IT = Indoor Temperature for Sub-Zero Temperatures
+0, B00000000, B00000000, B00000000, B00000000, B00000000, B00000000, // Reserved glyph slot
+0, B00000000, B00000000, B00000000, B00000000, B00000000, B00000000, // Reserved glyph slot
 5, B00000110, B00001001, B00010110, B11110000, B00010000, B00000000, // OT = Outdoor Temperature for Sub-Zero Temperatures
 3, B00001000, B00001000, B00001000, B00000000, B00000000, B00000000, // -  = Short Minus for Indoor and Outdoor Temperature
 // 5, B00100000, B01010100, B01010100, B11111000, B10000000, B00000000, // a

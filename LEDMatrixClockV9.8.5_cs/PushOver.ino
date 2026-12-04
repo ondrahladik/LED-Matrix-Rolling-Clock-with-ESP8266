@@ -29,26 +29,6 @@ Serial.println(F(""));}}
 
 // =========================================================================================================================
 
-void PushOverAlert(String IHS) {
-String MPushOverMessage;  
-if (IHS == "MIN" || IHS == "MAX") {  
-if (IHS == "MIN") {   
-MPushOverMessage = F("Upozorneni: Vlhkost v miste hodin je prilis nizka ... !");}
-if (IHS == "MAX") { 
-MPushOverMessage = F("Upozorneni: Vlhkost v miste hodin je prilis vysoka...!");}     
-if (PushoverDevice1 != ""){
-if (SerialMonitor) {Serial.println("Odeslana zprava Pushover uzivateli "+PushoverDevice1);}    
-SendPushoverMessage(MPushOverMessage,PushoverDevice1,"none");}   // Message to Device 1
-if (PushoverDevice2 != ""){ 
-if (SerialMonitor) {Serial.println("Odeslana zprava Pushover uzivateli "+PushoverDevice2);}   
-SendPushoverMessage(MPushOverMessage,PushoverDevice2,"none");}   // Message to Device 2
-if (PushoverDevice3 != ""){
-if (SerialMonitor) {Serial.println("Odeslana zprava Pushover uzivateli "+PushoverDevice3);}  
-SendPushoverMessage(MPushOverMessage,PushoverDevice3,"none");}}  // Message to Device 3
-} 
-
-// =========================================================================================================================
-
 void CheckPushOver() {
 SecureAppToken.trim(); UserToken.trim(); PushoverDevice1.trim(); PushoverDevice2.trim();
 PushoverDevice3.trim(); PushoverMessageSound.trim(); PushoverMessageSound.toLowerCase(); 

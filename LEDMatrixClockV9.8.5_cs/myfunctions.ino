@@ -222,19 +222,6 @@ if (SerialMonitor) {Serial.println(F("Nacist nastaveni hodin ..."));}
   DisplayOffTime.trim(); // Remove spaces at the front and back
   } else {DisplayOffTime = F("");} 
 
-  // DHT-Sensor Offset
-  if (LittleFS.exists("/dht-intempoffset.txt")){
-  InTempOffset = SetupLoad("dht-intempoffset.txt");
-  InTempOffset.trim(); // Remove spaces at the front and back
-  InTempOffsetInt = InTempOffset.toInt(); // IntegerCheck was carried out in the Captive Portal
-  } else {InTempOffset = F("0");
-          InTempOffsetInt = 0;}  // Temperature 
-  if (LittleFS.exists("/dht-inhumoffset.txt")){
-  InHumOffset = SetupLoad("dht-inhumoffset.txt");
-  InHumOffset.trim(); // Remove spaces at the front and back
-  InHumOffsetInt = InHumOffset.toInt(); // IntegerCheck was carried out in the Captive Portal
-  } else {InHumOffset = F("0");
-          InHumOffsetInt = 0;}  // Humidity
 
   // Check the plausibility of the information for Matrix Display Automatic On/Off
   CheckLEDMatrixDisplayOnOff();
@@ -286,8 +273,6 @@ if (SerialMonitor) {Serial.println(F("Nacist nastaveni hodin ..."));}
     weatherKey = F(""); // API-Key von OpenWeatherMap - https://openweathermap.org
     cityID = F(""); // City ID von OpenWeatherMap
     newsKey = F(""); // API-Key von NewsAPI - https://newsapi.org
-    InTempOffsetInt = -1; // Temperature Offset
-    InHumOffsetInt = -1; // Humidity  Offset
     }
  swait = false;} // during Load no Website Handle - off
 
@@ -358,8 +343,6 @@ void SaveMatrixAdjustments(){
   newsKey.trim(); // NewsAPI API-Key
   DisplayOnTime.trim(); // Matrix display switch-on time
   DisplayOffTime.trim(); // Matrix display switch-off time
-  InTempOffset.trim(); // DHT-Sensor Offset (Temperature)
-  InHumOffset.trim(); // DHT-Sensor Offset (Air Humidity)
   
   // SSID speichern
   SetupSave("ssid.txt", TempSSID); // SSID WLAN
@@ -408,17 +391,7 @@ void SaveMatrixAdjustments(){
   if (LittleFS.exists("/po-messagesound.txt")){LittleFS.remove("/po-messagesound.txt");} 
   } else {SetupSave("po-messagesound.txt", PushoverMessageSound);}
 
-  // Check DHT Offset
-  if (!IsNumeric(InTempOffset) || InTempOffset == "") {InTempOffset = F("0");} // Temperature
-  if (!IsNumeric(InHumOffset) ||  InHumOffset == "") {InHumOffset = F("0");} // Air Humidity
-  
-  // DHT-Sensor Offset
-  if (InTempOffset != ""){
-  SetupSave("dht-intempoffset.txt", InTempOffset);} else {
-  if (LittleFS.exists("/dht-intempoffset.txt")){LittleFS.remove("/dht-intempoffset.txt");}}
-  if (InHumOffset != ""){
-  SetupSave("dht-inhumoffset.txt", InHumOffset);} else {
-  if (LittleFS.exists("/dht-inhumoffset.txt")){LittleFS.remove("/dht-inhumoffset.txt");}}}
+  }
  swait = false;}  // while Save no Website Handle - off
 
 // *************************************************************************************************
@@ -650,7 +623,6 @@ void ResetClock() {
 APStart = 0; // Reset
 swait = true; // no more Website Handling
 bool IsFileExist = false; // Reset
-digitalWrite(HWLEDPin, LOW); // LED off  
 if (LittleFS.exists("/ssid.txt")){  
 LittleFS.remove("/ssid.txt");}
 if (LittleFS.exists("/ssid-passwd.txt")){  
