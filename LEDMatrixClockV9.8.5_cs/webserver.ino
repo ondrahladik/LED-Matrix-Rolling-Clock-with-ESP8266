@@ -11,7 +11,6 @@ server.sendContent(RootHTMLString_4());  // 4. Part
 server.sendContent(RootHTMLString_5());  // 5. Part
 server.sendContent(RootHTMLString_6());  // 6. Part
 server.sendContent(RootHTMLString_7());  // 7. Part
-server.sendContent(RootHTMLString_8());  // 8. Part
 server.sendContent(RootHTMLString_10()); // 10. Part
 server.sendContent(RootHTMLString_11()); // 11. Part
 server.client().flush();
@@ -233,47 +232,6 @@ return HTMLString;}
 
 /********************************************************************************************************************************************************/
 
-String RootHTMLString_8() { // Display NewsAPI News
-String HTMLString = F("");
-String ANA = F("");
-  if (AccessNewsAPI) {
-// NewsAPI ON / OFF
-if (NewsAPIFunction) {
-ANA =  CreateButton("ZAP",true,"nafon","","80","10","");
-ANA += CreateButton("VYP",false,"nafoff","","80","10","");} else {
-ANA =  CreateButton("ZAP",false,"nafon","","80","10","");
-ANA += CreateButton("VYP",true,"nafoff","","80","10","");} 
-
-if (NewsAPIFunction && StatusNewsAPI != "enabled" && Display) {
-ANA += CreateButton("NOVINKY",false,"aapin","","80","10","");} else {
-ANA += CreateButton("NOVINKY",false,"aapin","","80","10","disabled");}
-
-if (!NewsAPIFunction) {StatusNewsAPI = F("disabled");} else {
-if (NAAdjustChange) {StatusNewsAPI = F("enabled"); NAAdjustChange = false;}} 
-
-if (NewsAPIFunction && StatusNewsAPI == "enabled" && Display) {
-ANA += F("<a style=\"font-family:arial;color:aqua; font-size: 16px; font-weight: bold; margin-left: 40px;\">Stav: &nbsp;enabled</a>");} 
-if (NewsAPIFunction && StatusNewsAPI == "OK" && Display) {
-ANA += "<a style=\"font-family:arial;color:#27e835; font-size: 16px; font-weight: bold; margin-left: 40px;\">Stav: &nbsp;OK - "+NewsAPILastConnectionDateTime+"</a>";} 
-if (NewsAPIFunction && StatusNewsAPI == "Error" && Display) {
-ANA += "<a style=\"font-family:arial;color:#ff525a; font-size: 16px; font-weight: bold; margin-left: 40px;\">Stav: &nbsp;Error - "+NewsAPILastConnectionDateTime+"</a>";}
-if (NewsAPIFunction && !Display) {
-ANA += F("<a style=\"font-family:arial;color:#ffcc00; font-size: 16px; margin-left: 40px;\">Stav: &nbsp;+++ Stahování zpráv nepobíhá, když je displej vypnutý +++</a>");}
-} else {
-ANA =  CreateButton("ZAP",false,"nafon","","80","10","disabled");
-ANA += CreateButton("VYP",true,"nafoff","","80","10","disabled");
-ANA += CreateButton("NOVINKY",false,"aapin","","80","10","disabled");
-ANA += F("<a style=\"font-family:arial;color:#ff525a;font-size: 16px; font-weight: bold; margin-left: 40px;\">NewsAPI není aktivní !");}
-
-// 8. Part of the HTML string
-HTMLString = F("<h2>Zobrazit aktuální zprávy z ---NewsAPI--- &nbsp; ZAP / VYP / NOVINKY / STAV:</h2>");
-HTMLString += ANA;
-HTMLString += F("<p></p>");
-HTMLString += F("<hr style=\"border-top: 3px solid #095484;margin-left: 0px;width: auto;\">");
-return HTMLString;}
-
-/********************************************************************************************************************************************************/  
-
 String RootHTMLString_10() { // Settings from Captiv Portal
 String HTMLString = F("");
 // 10. Part of the HTML string  
@@ -332,18 +290,12 @@ if (WebFunction == "ScrollTextTimeLevel8") {HTMLAnswerString = F("Úroveň 8 ryc
 if (WebFunction == "WeatherFunctionsON1") {HTMLAnswerString = F("Funkce OpenWeatherMap byla zapnuta");}
 if (WebFunction == "WeatherFunctionsON2") {HTMLAnswerString = F("Funkce OpenWeatherMap je již zapnutá");}
 if (WebFunction == "WeatherFunctionsOFF")  {HTMLAnswerString = F("Funkce OpenWeatherMap Weather Data je již vypnutá");}
-if (WebFunction == "NewsAPIFunctionON1")  {HTMLAnswerString = F("NewsAPI - Aktuální zprávy byly zapnuty");}
-if (WebFunction == "NewsAPIFunctionON2")  {HTMLAnswerString = F("NewsAPI - Aktuální zprávy je již zapnuto");}
-if (WebFunction == "NewsAPIFunctionOFF")   {HTMLAnswerString = F("NewsAPI - Aktuální zprávy je již vypnuto");}
 if (WebFunction == "EnhancedFunctionsON1") {HTMLAnswerString = F("Doplňkové funkce byly aktivovány<br />(Datum, Narozeniny)");}
 if (WebFunction == "EnhancedFunctionsON2") {HTMLAnswerString = F("Doplňkové funkce jsou již zapnuté<br />(Datum, Narozeniny)");}
 if (WebFunction == "EnhancedFunctionsOFF") {HTMLAnswerString = F("Doplňkové funkce jsou již vypnuté<br />(Datum, Narozeniny)");}
 if (WebFunction == "DisplayCheck") {HTMLAnswerString = F("Probíhá test LED displeje. Čekejte prosím...");}
 if (WebFunction == "NoDisplayCheck") {HTMLAnswerString = F("********* Test displeje momentálně není možný. *********<br />Počkejte, až se znovu zobrazí čas.");}
 if (WebFunction == "ResetClockYes") {HTMLAnswerString = F("Když se vrátíte na domovskou stránku,<br />spustí se přístupový bod (Captivní portál).<br />a Nastavení jsou nastavena na výchozí.");}
-if (WebFunction == "TMPushoverDevice1") {HTMLAnswerString = "Zpráva o testu pushover byla odeslána na adresu "+PushoverDevice1;} 
-if (WebFunction == "TMPushoverDevice2") {HTMLAnswerString = "Zpráva o testu pushover byla odeslána na adresu "+PushoverDevice2;} 
-if (WebFunction == "TMPushoverDevice3") {HTMLAnswerString = "Zpráva o testu pushover byla odeslána na adresu "+PushoverDevice3;} 
 HTMLString = F("<!DOCTYPE html> <html lang='en-GB'>");
 HTMLString +=  F("<head>");
 HTMLString +=  F("<title>LED hodiny</title>");
@@ -393,33 +345,6 @@ HTMLString = F("");} else {PleaseWait();}}
 
 /********************************************************************************************************************************************************/
 
-void ActualAPINews() {
-String HTMLString = F(""); 
-if (!await) {  
-HTMLString = F("<!DOCTYPE html> <html lang='en-GB'>");
-HTMLString += F("<head>");
-HTMLString += F("<title>LED hodiny</title>");
-HTMLString += F("<meta http-equiv=\"content-type\" content=\"text/html; charset=utf-8\">");
-HTMLString += F("<style>");
-HTMLString += F("body { background-color: #585858; font-size: 36px; font-family: Arial, Helvetica, Sans-Serif; color: #F2F2F2; margin-left: 30px; }");
-HTMLString += F("h1 { color: #2ECCFA; margin-top: 30px; margin-bottom: 0px; }");
-HTMLString += F("h2 { font-size: 22px; margin-top: 0px; margin-bottom: 50px; }");
-HTMLString += F("h3 { font-size: 16px; margin-top: 0px; margin-bottom: 50px; }");
-HTMLString += F("</style>");
-HTMLString += F("</head>");
-HTMLString += F("<body>");
-HTMLString += F("<h1>LED hodiny</h1>");
-HTMLString += F("<a><br /></a>");
-HTMLString += "<h2>Zprávy z: "+NewsAPILastConnectionDateTime+"</h2>";
-HTMLString += "<h3>"+WPAPINews+"</h3>";
-HTMLString += F("<a href =\"/\"><button class=\"button\" style=\"margin-left: 10px;height: 48px; width: 180px;font-size: 16px;\">zpět na domovskou stránku</button></a>");
-HTMLString += F("</body>");
-HTMLString += F("</html>"); 
-SendHTMLString(HTMLString); // Send HTMLString 
-HTMLString = F("");} else {PleaseWait();}}
-
-/********************************************************************************************************************************************************/
-
 // Matrix On
 void MatrixOn() {
 if (!MEP) {  
@@ -446,7 +371,6 @@ await = true;
 dots = 1; // Doublepoint on  
 Display = false;
 if (WeatherFunctions) {StatusOpenWeatherMap = F("enabled");}  
-if (NewsAPIFunction) {StatusNewsAPI = F("enabled");}   
 HTMLAnswer("MatrixOff");
 if (SerialMonitor) {Serial.println(F("LED displej byl vypnut."));} 
 if (WatchOwner1FirstName != "") { 
@@ -613,35 +537,6 @@ if (SerialMonitor) {Serial.println(F("OpenWeatherMap - Udaje o pocasi jsou vypnu
 
 /********************************************************************************************************************************************************/
 
-void NewsAPIFunctionOn() {
-if (!await) {   
-if (!NewsAPIFunction) {
-NewsAPIFunction = true;
-NAAdjustChange = true;
-StatusNewsAPI = F("enabled");
-if (littleFSInit) {
-SetupSave("status_newsapifunctions.txt", "On");}  
-HTMLAnswer("NewsAPIFunctionON1");
-if (SerialMonitor) {Serial.println(F("NewsAPI - Aktualni zpravy zapnuty"));}}
-else {
-HTMLAnswer("NewsAPIFunctionON2");
-if (SerialMonitor) {Serial.println(F("NewsAPI - Aktualni zpravy zapnuty"));}} 
-} else {PleaseWait();}}
-
-/********************************************************************************************************************************************************/
-
-void NewsAPIFunctionOff() {
-if (!await) {   
-NewsAPIFunction = false;
-StatusNewsAPI = F("disabled");
-if (littleFSInit) {
-SetupSave("status_newsapifunctions.txt", "Off");}  
-HTMLAnswer("NewsAPIFunctionOFF");
-if (SerialMonitor) {Serial.println(F("NewsAPI - Aktualni zpravy jsou již vypnuty"));}
-} else {PleaseWait();}}
-
-/********************************************************************************************************************************************************/
-
 void EnhancedFunctionsOn() {
 if (!await) {   
 if (!EnhancedFunctions) {
@@ -669,14 +564,12 @@ if (SerialMonitor) {Serial.println(F("Doplnkove funkce jsou vypnuty - (Datum, Na
 void GetAdjustments() {
 String OWMAPI = F("");
 String OWMCID = F("");
-String NewsAPIKey = F("");
 String CheckIP = F(""); 
 String HTMLString = F("");
 if (!await) { 
 // Check IP-Address
 if (cip.length() > 15 || cip.length() < 7) {CheckIP = F("n/a");} else {CheckIP = cip;} // Check IP-Adresse
 if (AccessOpenWeatherMap){OWMAPI = weatherKey; OWMCID = cityID;} else {OWMAPI = F("n/a");OWMCID = F("n/a");}
-if (newsKey != ""){NewsAPIKey = newsKey;} else {NewsAPIKey = F("n/a");}
 HTMLString = F("<!DOCTYPE html><html lang='en-GB'>");
 HTMLString += F("<head>");
 HTMLString += F("<title>LED hodiny</title>");
@@ -705,35 +598,6 @@ if (WeatherFunctions && String(WeatherLocation) != "" && StatusOpenWeatherMap ==
 HTMLString += "<h2>OpenWeatherMap City-ID:&nbsp;&nbsp;&nbsp;&nbsp;"+OWMCID+" ( "+String(WeatherLocation)+" )</h2>";} else {  
 HTMLString += "<h2>OpenWeatherMap City-ID:&nbsp;&nbsp;&nbsp;&nbsp;"+OWMCID+"</h2>";}
 HTMLString += F("<a><br /></a>");
-HTMLString += "<h2>NewsAPI API-Key:&nbsp;&nbsp;"+NewsAPIKey+"</h2>";
-HTMLString += F("<a><br /></a>");
-if (IsPushover) {
-HTMLString += "<h2>Pushover-SecureAppToken:  &nbsp;&nbsp;&nbsp;&nbsp;"+SecureAppToken+"</h2>";
-HTMLString += "<h2>Pushover-UserToken:  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"+UserToken+"</h2>";
-HTMLString += "<h2>Pushover-Devicename1:  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"+PushoverDevice1+"</h2>";
-if (PushoverDevice2 != "") { 
-HTMLString += "<h2>Pushover-Devicename2:  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"+PushoverDevice2+"</h2>";} else {
-HTMLString += "<h2>Pushover-Devicename2:  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;n/a</h2>";}  
-if (PushoverDevice3 != "") {
-HTMLString += "<h2>Pushover-Devicename3:  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"+PushoverDevice3+"</h2>";} else {
-HTMLString += "<h2>Pushover-Devicename3:  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;n/a</h2>";}  
-HTMLString += "<h2>Pushover-Messagesound:  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"+PushoverMessageSound+"</h2>";
-HTMLString += F("<a><br /></a>");}
-if (IsPushover) {
-HTMLString += F("<h2><br /></h2>");
-HTMLString += F("<hr style=\"border-top: 3px solid #095484;margin-left: 0px;width: auto;\">");
-HTMLString += F("<h5>Odeslat zprávu testu push do zařízení:</h5>");
-if (PushoverDevice1 != "") {
-HTMLString += CreateButton("Zařízení 1",false,"potmdevice1","","90","10","");} else {
-HTMLString += CreateButton("Zařízení 1",false,"potmdevice1","","90","10","disabled");} 
-if (PushoverDevice2 != "") { 
-HTMLString += CreateButton("Zařízení 2",false,"potmdevice2","","90","10","");} else {
-HTMLString += CreateButton("Zařízení 2",false,"potmdevice2","","90","10","disabled");}  
-if (PushoverDevice3 != "") { 
-HTMLString += CreateButton("Zařízení 1",false,"potmdevice3","","90","10","");} else {
-HTMLString += CreateButton("Zařízení 3",false,"potmdevice3","","90","10","disabled");}  
-HTMLString += F("<hr style=\"border-top: 3px solid #095484;margin-left: 0px;width: auto;\">");
-HTMLString += F("<a><br /></a>");}
 HTMLString += F("<a href =\"/\"><button class=\"button\" style=\"margin-left: 1px; height: 48px; width: 160px\">zpět na domovskou stránku</button></a>");
 HTMLString += F("<a><br /></a>");
 HTMLString += F("<a><br /></a>");

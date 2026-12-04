@@ -157,19 +157,10 @@ if (SerialMonitor) {Serial.println(F("Nacist nastaveni hodin ..."));}
   if (LittleFS.exists("/owm-cityid.txt")){
   cityID = SetupLoad("owm-cityid.txt").c_str();
   } else {cityID = F("");} 
-  // NewsAPI-Key
-  if (LittleFS.exists("/newsapi-apikey.txt")){
-   newsKey = SetupLoad("newsapi-apikey.txt");
-   newsKey.trim();} else {newsKey = F("");} // https://newsapi.org
-
    // Deactivate OpenWeatherMAP if no API Key or City ID is available
    if (weatherKey != "" && cityID != "") {
    AccessOpenWeatherMap = true;} else {
    AccessOpenWeatherMap = false;}
-   // Deactivate NewsAPI if no API Key is available
-   if (newsKey != "") {AccessNewsAPI = true;} else {
-   AccessNewsAPI = false;}   
-
   // Weather Data function ON/OFF
   if (AccessOpenWeatherMap) {
   if (LittleFS.exists("/status_weatherfunctions.txt")){
@@ -179,37 +170,6 @@ if (SerialMonitor) {Serial.println(F("Nacist nastaveni hodin ..."));}
   if (OWMF == "Off") {WeatherFunctions = false; StatusOpenWeatherMap = F("disabled");}} else {
   WeatherFunctions = true; StatusOpenWeatherMap = F("enabled");}} else {
   WeatherFunctions = false; StatusOpenWeatherMap = F("disabled");}
-
-  // NewsAPI Function ON/OFF
-  if (AccessNewsAPI) { 
-  if (LittleFS.exists("/status_newsapifunctions.txt")){
-  String NAF = SetupLoad("status_newsapifunctions.txt");
-  NAF.trim();
-  if (NAF == "" || NAF == "On") {NewsAPIFunction = true; StatusNewsAPI = F("enabled");}
-  if (NAF == "Off") {NewsAPIFunction = false; StatusNewsAPI = F("disabled");}} else {
-  NewsAPIFunction = true; StatusNewsAPI = F("enabled");}} else {
-  NewsAPIFunction = false; StatusNewsAPI = F("disabled");}  
-
-  // Load Pushover Data
-  if (LittleFS.exists("/po-secureapptoken.txt")){
-  SecureAppToken = SetupLoad("po-secureapptoken.txt");} else {SecureAppToken = F("");}
-  SecureAppToken.trim(); // Remove spaces at the front and back
-  if (LittleFS.exists("/po-usertoken.txt")){
-  UserToken = SetupLoad("po-usertoken.txt");} else {UserToken = F("");}
-  UserToken.trim(); // Remove spaces at the front and back
-  if (LittleFS.exists("/po-device1.txt")){
-  PushoverDevice1 = SetupLoad("po-device1.txt");} else {PushoverDevice1 = F("");}
-  PushoverDevice1.trim(); // Remove spaces at the front and back
-  if (LittleFS.exists("/po-device2.txt")){
-  PushoverDevice2 = SetupLoad("po-device2.txt");} else {PushoverDevice2 = F("");}
-  PushoverDevice2.trim(); // Remove spaces at the front and back
-  if (LittleFS.exists("/po-device3.txt")){
-  PushoverDevice3 = SetupLoad("po-device3.txt");} else {PushoverDevice3 = F("");}
-  PushoverDevice3.trim(); // Remove spaces at the front and back
-  if (LittleFS.exists("/po-messagesound.txt")){
-  PushoverMessageSound = SetupLoad("po-messagesound.txt");} else {PushoverMessageSound= F("none");}
-  if (SecureAppToken != "" && UserToken != "" && PushoverDevice1 != "") {
-  IsPushover = true;} else {IsPushover = false;}
 
   // Display switch-on time as a string
   if (LittleFS.exists("/display-on-time.txt")){
@@ -272,7 +232,6 @@ if (SerialMonitor) {Serial.println(F("Nacist nastaveni hodin ..."));}
     WeatherFunctions = false;
     weatherKey = F(""); // API-Key von OpenWeatherMap - https://openweathermap.org
     cityID = F(""); // City ID von OpenWeatherMap
-    newsKey = F(""); // API-Key von NewsAPI - https://newsapi.org
     }
  swait = false;} // during Load no Website Handle - off
 
@@ -340,7 +299,6 @@ void SaveMatrixAdjustments(){
   if (SerialMonitor) {Serial.println(F("Ulozit nastaveni hodin ..."));}    
   // Trim
   TempSSID.trim(); // SSID WLAN
-  newsKey.trim(); // NewsAPI API-Key
   DisplayOnTime.trim(); // Matrix display switch-on time
   DisplayOffTime.trim(); // Matrix display switch-off time
   
@@ -353,10 +311,6 @@ void SaveMatrixAdjustments(){
   SetupSave("owm-cityid.txt", cityID);} else {
   if (LittleFS.exists("/owm-apikey.txt")){LittleFS.remove("/owm-apikey.txt");}
   if (LittleFS.exists("/owm-cityid.txt")){LittleFS.remove("/owm-cityid.txt");}} 
-  // NewsAPI API-Key
-  if (newsKey != "") {
-  SetupSave("newsapi-apikey.txt", newsKey);} else {
-  if (LittleFS.exists("/newsapi-apikey.txt")){LittleFS.remove("/newsapi-apikey.txt");}}
   // Matrix display switch-on time
   if (DisplayOnTime != ""){
   SetupSave("display-on-time.txt", DisplayOnTime);} else {
@@ -365,32 +319,6 @@ void SaveMatrixAdjustments(){
   if (DisplayOffTime != ""){
   SetupSave("display-off-time.txt", DisplayOffTime);} else {
   if (LittleFS.exists("/display-off-time.txt")){LittleFS.remove("/display-off-time.txt");}}
-  // *** Save Pushover Data ***
-  // Pushover SecureAppToken
-  if (SecureAppToken == "") {
-  if (LittleFS.exists("/po-secureapptoken.txt")){LittleFS.remove("/po-secureapptoken.txt");}  
-  } else {SetupSave("po-secureapptoken.txt", SecureAppToken);} 
-  // Pushover UserToken
-  if (UserToken == "") {
-  if (LittleFS.exists("/po-usertoken.txt")){LittleFS.remove("/po-usertoken.txt");} 
-  } else {SetupSave("po-usertoken.txt", UserToken);}
-  // Pushover Devicename 1
-  if (PushoverDevice1 == "") {
-  if (LittleFS.exists("/po-device1.txt")){LittleFS.remove("/po-device1.txt");} 
-  } else {SetupSave("po-device1.txt", PushoverDevice1);}
-  // Pushover Devicename 2
-  if (PushoverDevice2 == "") {
-  if (LittleFS.exists("/po-device2.txt")){LittleFS.remove("/po-device2.txt");} 
-  } else {SetupSave("po-device2.txt", PushoverDevice2);}
-  // Pushover Devicename 3
-  if (PushoverDevice3 == "") {
-  if (LittleFS.exists("/po-device3.txt")){LittleFS.remove("/po-device3.txt");} 
-  } else {SetupSave("po-device3.txt", PushoverDevice3);}
-  // Pushover Message Sound
-  if (PushoverMessageSound == "none" || PushoverMessageSound == "") {
-  if (LittleFS.exists("/po-messagesound.txt")){LittleFS.remove("/po-messagesound.txt");} 
-  } else {SetupSave("po-messagesound.txt", PushoverMessageSound);}
-
   }
  swait = false;}  // while Save no Website Handle - off
 

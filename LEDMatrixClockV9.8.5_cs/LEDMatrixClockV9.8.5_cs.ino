@@ -75,15 +75,15 @@ bool FormatFileSystem = false; // true = Deletes all stored Files in the Filesys
 const int PushButtonPin = D3; // Hardware-PushButton-Pin (D3 = GPIO 0)
 // #############################################################################################################################################
 
-// ###### Display Times for "OpenWeatherMAP" and "NewsAPI" ##############################################################
+// ###### Display Times for OpenWeatherMAP ##############################################################
 
 // Actions every 3 Minutes
 int OnlyTempViewTimeCount = 6; // Number of Times
 String OnlyTempViewTime[] = {"3","12","21","36","48","57"}; // Show outdoor temperature (Minute)
 int OnlyHumViewTimeCount = 5; // Number of Times
 String OnlyHumViewTime[] = {"6","24","33","39","51"}; // Display outdoor air humidity (Minute)
-int DateNewsViewTimeCount = 5; // Number of Times
-String DateNewsViewTime[] = {"9","18","27","42","54"}; // Current Date, Greetings and News (Minute) 
+int DateViewTimeCount = 5; // Number of Times
+String DateViewTime[] = {"9","18","27","42","54"}; // Current Date and Greetings (Minute)
 int FullWeatherViewTimeCount = 3; // Number of Times
 String FullWeatherViewTime[] = {"15","30","45"}; // Full Weather (Minute)
 
@@ -92,8 +92,8 @@ String FullWeatherViewTime[] = {"15","30","45"}; // Full Weather (Minute)
 String OnlyTempViewTime[] = {"20", "35", "50"}; // Only Show Indoor and Outdoor Temperature (Minute)
 int OnlyHumViewTimeCount = 3; // Number of Times
 String OnlyHumViewTime[] = {"5", "30", "55"}; // Display outdoor air humidity (Minute)
-int DateNewsViewTimeCount = 3; // Number of Times
-String DateNewsViewTime[] = {"10", "25", "40"}; // Current Date, Greetings and News (Minute) 
+int DateViewTimeCount = 3; // Number of Times
+String DateViewTime[] = {"10", "25", "40"}; // Current Date and Greetings (Minute)
 int FullWeatherViewTimeCount = 2; // Number of Times
 String FullWeatherViewTime[] = {"15", "45"}; // Full Weather (Minute)*/
 //##############################################################################################################################################
@@ -105,19 +105,11 @@ String password = "";   // Password on network
 String weatherKey = ""; // API-Key von OpenWeatherMap - https://openweathermap.org
 String cityID = "";     // OpenWeatherMap City-ID 
 bool AccessOpenWeatherMap = false;
-bool AccessNewsAPI = false;
 
 String WeatherLocation = "";
 String StatusOpenWeatherMap = "";
 bool FirstWeatherData = true;
 
-String SecureAppToken = ""; // Pushover SecureAppToken
-String UserToken = ""; // Pushover UserToken
-String PushoverDevice1 = ""; // Pushover Device (Example: Smartphone)
-String PushoverDevice2 = ""; // Pushover Device
-String PushoverDevice3 = ""; // Pushover Device
-String PushoverMessageSound = "none"; // Pushover Message Sound
-bool IsPushover = false; // Pushover default disabled
 
 // NTP Server Pool for Ireland:
 static const char ntpServerName[] = "uk.pool.ntp.org";    //Find local Server under http://www.pool.ntp.org/zone/uk
@@ -136,10 +128,6 @@ bool RebootNow = false; // For Clock Reboot
 
 uint16_t bootTime; // Start Time LED Matrix Clock
 
-String newsKey = ""; // NewsAPI Key;
-String APINews = "";
-String WPAPINews = "";
-String StatusNewsAPI = "";
 
 String DisplayOnTime = "";
 String DisplayOffTime = "";
@@ -193,7 +181,6 @@ String GT =  ""; // Greetings
 String GT1 = ""; // Greetings
 String HT =  ""; // Holliday
 String HT1 = ""; // Holliday
-int GNCounter = 1; // Counter for Greetings/Holidays and News
 
 #define MAX_DIGITS 16
 byte dig[MAX_DIGITS] = {0};
@@ -208,7 +195,6 @@ int dy = 0;
 byte del = 0;
 int h, m, s, w, mo, ye, d;
 String OWMLastConnectionDateTime = ""; // last Connection Time OpenWeatherMap
-String NewsAPILastConnectionDateTime = ""; // last Connection Time NewsAPI
 long localMillisAtUpdate = 0;
 int ScrollTextTime = 0; 
 int waitloop = 0;
@@ -220,7 +206,6 @@ int DoublePointStatus = 1; // Doublepoint Status - Default = Permanent ON
 bool PDP = false;
 bool EnhancedFunctions = true; // Additional Functions ON / OFF - Standard = ON (Date, Holidays, Birthdays, etc.)
 bool WeatherFunctions = true; // Weather Data Function ON / OFF - Default = ON (OpenWeatherMap API Key and City ID Available)
-bool NewsAPIFunction = true; // Current News Function ON / OFF - Default = ON (NewsAPI API Key Available)
 int StartStopServers = 0;
 int APStart = 0;
 bool ClockStart = true;
@@ -320,11 +305,7 @@ void setup() {
   Serial.println(F("")); 
    } else {Serial.println(F(""));Serial.println(F(""));}
 
-  if (!NewsAPIFunction) {
-  Serial.println(F(""));
-  Serial.println(F("NewsAPI byla deaktivovana - zadna data o zpravach"));
-  Serial.println(F("")); 
-   } else {Serial.println(F(""));Serial.println(F(""));}}
+  }
    
     // Get all information of your LittleFS
     if (littleFSInit) {  
@@ -413,18 +394,6 @@ void setup() {
   server.on("/owmfon", WeatherFunctionsOn);
   server.on("/owmfoff", WeatherFunctionsOff);
   server.on("/aowmn", ActualWeather);}
-
-   // Activate/Deactivate current News
-  if (AccessNewsAPI) {
-  server.on("/nafon", NewsAPIFunctionOn);
-  server.on("/nafoff", NewsAPIFunctionOff);
-  server.on("/aapin", ActualAPINews);}
-
-  // Pushover Test Message
-  if (IsPushover) {
-  server.on("/potmdevice1", TMPushoverDevice1);
-  server.on("/potmdevice2", TMPushoverDevice2);
-  server.on("/potmdevice3", TMPushoverDevice3);}
 
   // Clear settings - Reset
   server.on("/reset", ResetClockSettings); 
@@ -648,32 +617,19 @@ await = false;} // Start of the clock - End
     PDP = false; // Doublepoint permanently off again when flashing mode
     await = false;}}}
 
-  // Additional Functions (Date, Holidays, Birthdays) and/or News Displays --- every 10 Minutes
-  if (NewsAPIFunction || EnhancedFunctions) {
-  for (int i=0; i <= DateNewsViewTimeCount; i++){ 
-  if  (String(m)+":"+String(s) == DateNewsViewTime[i]+":10") {PDP = true;} // Doublepoint on      
-  if  (String(m)+":"+String(s) == DateNewsViewTime[i]+":11") { 
+  // Additional Functions (Date, Holidays, Birthdays) --- every 10 Minutes
+  if (EnhancedFunctions) {
+  for (int i=0; i <= DateViewTimeCount; i++){ 
+  if  (String(m)+":"+String(s) == DateViewTime[i]+":10") {PDP = true;} // Doublepoint on      
+  if  (String(m)+":"+String(s) == DateViewTime[i]+":11") { 
     await = true;
-    if (NewsAPIFunction && AccessNewsAPI) {getNews();} // get actual News
-
     // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-    if (EnhancedFunctions) {
     DateString = ExpandedDateEN(); // Calculate date with calendar week
     SIC = true; // ScrollIn Clock
     printStringWithShift(DateString.c_str(), ScrollTextTime); // Output date with calendar week
-    if (GNCounter == 0) {Greetings(false);} else {GreetingsToday = false;}
-    GNCounter++;
-    if (GNCounter > 1) {GNCounter = 0;}} // Alternately display Greetings and Holidays as well as News
+    Greetings(false); // Display Greetings and Holidays
     // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-    // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-    // NewsAPI Messages 
-    // Show Message on Matrix Display if no Greetings
-    if (!GreetingsToday && NewsAPIFunction && AccessNewsAPI) {
-    if (APINews != "") {
-    SIC = true; // ScrollIn Clock  
-    printStringWithShift(APINews.c_str(), ScrollTextTime);}} // Show News
-    // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     if (SIC) {ClockScrollIn(); SIC = false;} // ScrollIn Clock 
     waitloop = 0; // Variable reset
     PDP = false; //Doublepoint permanently off again when flashing mode

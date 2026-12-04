@@ -35,19 +35,8 @@ if (server.method() == HTTP_POST) {
     password = server.arg("password"); // Wifi SSID Passwort
     weatherKey = server.arg("apikey"); // OpenWeatherMap - API-Key
     cityID = server.arg("cityid"); // OpenWeatherMap - City ID
-    newsKey = server.arg("napi"); // NewsAPI-Key
-    SecureAppToken = server.arg("posat"); // Pushover SecureAppToken
-    UserToken = server.arg("pout"); // Pushover UserToken
-    PushoverDevice1 = server.arg("podev1"); // Pushover Devicename 1
-    PushoverDevice2 = server.arg("podev2"); // Pushover Devicename 2
-    PushoverDevice3 = server.arg("podev3"); // Pushover Devicename 3
-    PushoverMessageSound = server.arg("poms"); // Pushover Message Sound
-    
-    CheckPushOver(); // Check PushOver Input
-
     // Trim Strings
     TempSSID.trim(); password.trim(); weatherKey.trim(); cityID.trim();
-    newsKey.trim(); 
 
     if (TempSSID != "" && password != "") { 
     Serial.println("SSID: "+TempSSID); // Wifi SSID
@@ -231,19 +220,9 @@ int n = WiFi.scanNetworks(false, false); //WiFi.scanNetworks(async, show_hidden)
     HTMLString += F("<div class='form-floating'><br/><label>Heslo</label><input type='password' class='form-control' name='password' id='password' value=''></div>");
     HTMLString += F("<br/>"); 
     // ******************************************* Parameter ************************************************************************************************************************************
-    HTMLString += "<div class='form-floating'><br/><label style=\"margin-left: 6px; font-weight: bold;\">+++ OpenWeatherMap a NewsAPI (Volitelnél) +++</label></div>";
+    HTMLString += "<div class='form-floating'><br/><label style=\"margin-left: 6px; font-weight: bold;\">+++ OpenWeatherMap (Volitelnél) +++</label></div>";
     HTMLString += "<div class='form-floating'><br/><label>OpenWeatherMap - API-Key</label><input type='text' maxlength='64' class='form-control' name='apikey' id='apikey' value='"+weatherKey+"'></div>";
     HTMLString += "<div class='form-floating'><br/><label>OpenWeatherMap - City-ID</label><input type='text' maxlength='10' class='form-control' name='cityid' id='cityid' value='"+cityID+"'></div>";
-    HTMLString += "<div class='form-floating'><br/><label>NewsAPI - API-Key</label><input type='text' maxlength='64' class='form-control' name='napi' id='napi' value='"+newsKey+"'></div>";
-    HTMLString += F("<br/>");
-    HTMLString += "<div class='form-floating'><br/><label style=\"margin-left: 15px; font-weight: bold;\">+++ Pushover Messaging Service (Volitelnél) +++</label></div>";
-    HTMLString += "<div class='form-floating'><br/><label>Pushover - SecureAppToken</label><input type='text' maxlength='64' class='form-control' name='posat' id='posat' value='"+SecureAppToken+"'></div>";
-    HTMLString += "<div class='form-floating'><br/><label>Pushover - UserToken</label><input type='text' maxlength='64' class='form-control' name='pout' id='pout' value='"+UserToken+"'></div>";
-    HTMLString += "<div class='form-floating'><br/><label>Pushover - Zařízení  1</label><input type='text' maxlength='64' class='form-control' name='podev1' id='podev1' value='"+PushoverDevice1+"'></div>";
-    HTMLString += "<div class='form-floating'><br/><label>Pushover - Zařízení  2 (Volitelné)</label><input type='text' maxlength='64' class='form-control' name='podev2' id='podev2' value='"+PushoverDevice2+"'></div>";
-    HTMLString += "<div class='form-floating'><br/><label>Pushover - Zařízení 3 (Volitelné)</label><input type='text' maxlength='64' class='form-control' name='podev3' id='podev3' value='"+PushoverDevice3+"'></div>";
-    HTMLString += "<div class='form-floating'><br/><label>Pushover - Zvuk zprávy (https://pushover.net/api#sounds)</label><input type='text' maxlength='32' class='form-control' name='poms' id='poms' value='"+PushoverMessageSound+"'></div>";
-    HTMLString += F("<br/>");
     // ******************************************* Parameter ************************************************************************************************************************************  
     return HTMLString;}  
 
