@@ -53,22 +53,14 @@ String RootHTMLString_2(){
   HTMLString += CreateButton("Display ZAP","mon","","110","10","");
   HTMLString += CreateButton("Display VYP","moff","","110","20","");}
 
-  String AutoScheduleStatus;
-  if (DisplayOnTime != "" && DisplayOffTime != "") {
-  AutoScheduleStatus = "Auto ZAP/VYP: " + FDOnTime + " – " + FDOffTime;
-  } else if (DisplayOnTime != "") {
-  AutoScheduleStatus = "Auto ZAP: " + FDOnTime;
-  } else if (DisplayOffTime != "") {
-  AutoScheduleStatus = "Auto VYP: " + FDOffTime;
-  } else {
-  AutoScheduleStatus = F("Auto ZAP/VYP: vypnuto");
-  }
+  bool AutoScheduleEnabled = DisplayOnTime != "" || DisplayOffTime != "";
   if (!Display) {
   HTMLString += CreateButton("Display TEST","","","110","20","disabled");
   } else {
   HTMLString += CreateButton("Display TEST","mdt","","110","20","");
   }
-  HTMLString += "<a href=\"/cdof\"><button class=\"button schedule-button\">" + AutoScheduleStatus + "</button></a>";
+  String AutoScheduleClass = AutoScheduleEnabled ? " selected" : "";
+  HTMLString += "<a href=\"/cdof\"><button class=\"button" + AutoScheduleClass + "\">Auto ZAP/VYP</button></a>";
   HTMLString += F("<p></p>");
   HTMLString += F("<hr style=\"border-top: 3px solid #095484;margin-left: 0px;width: auto;\">");
   return HTMLString;}
