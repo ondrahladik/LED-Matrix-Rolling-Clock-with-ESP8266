@@ -1,5 +1,4 @@
 // **************************** My Functions ***************************************************
-// *************************************************************************************************
 
 void Greetings() { 
 getTimeLocal(); 
@@ -26,17 +25,15 @@ if (OwnerFirstName != "" && OwnerGender != "" && OwnerBirthday != "" &&
 }
 }
 
-// *************************************************************************************************
 
 void clearscreen() { 
 for(int i=0; i<10; i++) {
 if (SerialMonitor) {Serial.println(F("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"));}}}
 
-// *************************************************************************************************
 
 void ClockScrollIn() {
 String TimeString; 
-sendCmdAll(CMD_SHUTDOWN,0); // Display off
+sendCmdAll(CMD_SHUTDOWN,0);
 for (int i=0; i <= 50; i++){ 
 MyWaitLoop(10);     
 HandleOTAandWebServer();  // OTA and Web Server Query  
@@ -46,14 +43,12 @@ if (m < 10) {TimeString = "  "+String(h)+"0"+String(m+1);} else {TimeString = " 
 } else {
 if (m < 10) {TimeString = "  "+String(h)+"0"+String(m);} else {TimeString = "  "+String(h)+String(m);}}}  
 printStringWithShift("           ",1);
-sendCmdAll(CMD_SHUTDOWN,1); // Display on 
+sendCmdAll(CMD_SHUTDOWN,1);
 printStringWithShift3(TimeString.c_str(),ScrollTextTime-5);}
 
-// *************************************************************************************************
 
 void ShowGhost() {
 String GShow = F(""); 
-// Signs and Umlaute (Font: clockfont[])
 char  ghost = '9' + 1; // Ghost Sign
 if (SerialMonitor) {Serial.println(F("Carodejnicka hodina ....."));} 
 if (Display) {
@@ -62,48 +57,45 @@ printStringWithShift3("         ",ScrollTextTime+5);
 sendCmdAll(CMD_SHUTDOWN,1); // Matrix switch on
 GShow = String(ghost)+"  "+String(ghost); 
 printStringWithShift3(GShow.c_str(),ScrollTextTime+5);
-MyWaitLoop(5000); // Short wait
+MyWaitLoop(5000);
 HandleOTAandWebServer();  // OTA and Web Server Query 
 printStringWithShift3("      ",ScrollTextTime+10);
 GShow = " "+String(ghost)+String(ghost)+" "; 
 printStringWithShift3(GShow.c_str(),ScrollTextTime+5);
-MyWaitLoop(3000); // Short wait
+MyWaitLoop(3000);
 GShow = "       "+String(ghost); 
 printStringWithShift3(GShow.c_str(),ScrollTextTime+5);
 printStringWithShift3("      ",ScrollTextTime+5);
-MyWaitLoop(100); // Short wait
+MyWaitLoop(100);
 ClockScrollIn();
 } else {
 printStringWithShift3("      ",ScrollTextTime-5);  
 sendCmdAll(CMD_SHUTDOWN,1); // Matrix switch on
 GShow = String(ghost)+"  "+String(ghost);
 printStringWithShift3(GShow.c_str(),ScrollTextTime+5);
-MyWaitLoop(3000); // Short wait
+MyWaitLoop(3000);
 HandleOTAandWebServer();  // OTA and Web Server Query 
 printStringWithShift3("      ",ScrollTextTime+5);
 GShow = " "+String(ghost)+String(ghost)+" "; 
 printStringWithShift3(GShow.c_str(),ScrollTextTime+5);
-MyWaitLoop(3000); // Short wait
+MyWaitLoop(3000);
 GShow = "       "+String(ghost); 
 printStringWithShift3(GShow.c_str(),ScrollTextTime+5);
 HandleOTAandWebServer();  // OTA and Web Server Query 
 printStringWithShift3("      ",ScrollTextTime+5);
 sendCmdAll(CMD_SHUTDOWN,0);}} // Matrix switch off
 
-// *************************************************************************************************
 
 void LoadMatrixAdjustments(){
 // *** Load settings .... ***
 swait = true; // during Load no Website Handle - on
 bool MDTime; // Auxiliary variable
-// Activate WEMOS D1 Little file system
     if (LittleFS.begin()){littleFSInit = true;}
     else{littleFSInit = false;}
     MyWaitLoop(250); //waits for data
 
 if (littleFSInit == true) {
 if (SerialMonitor) {Serial.println(F("Nacist nastaveni hodin ..."));}
-  // Load WiFi Access Data
   if (LittleFS.exists("/ssid.txt")){
   ssid = SetupLoad("ssid.txt").c_str();
   } else {ssid = F("");}
@@ -115,7 +107,6 @@ if (SerialMonitor) {Serial.println(F("Nacist nastaveni hodin ..."));}
   if (LittleFS.exists("/owm-apikey.txt")){
   weatherKey = SetupLoad("owm-apikey.txt").c_str();
   } else {weatherKey = F("");}
-  // OpenWeatherMap City-ID as String
   if (LittleFS.exists("/owm-cityid.txt")){
   cityID = SetupLoad("owm-cityid.txt").c_str();
   } else {cityID = F("");} 
@@ -123,7 +114,6 @@ if (SerialMonitor) {Serial.println(F("Nacist nastaveni hodin ..."));}
    if (weatherKey != "" && cityID != "") {
    AccessOpenWeatherMap = true;} else {
    AccessOpenWeatherMap = false;}
-  // Weather Data function ON/OFF
   if (AccessOpenWeatherMap) {
   if (LittleFS.exists("/status_weatherfunctions.txt")){
   String OWMF = SetupLoad("status_weatherfunctions.txt");
@@ -133,22 +123,18 @@ if (SerialMonitor) {Serial.println(F("Nacist nastaveni hodin ..."));}
   WeatherFunctions = true; StatusOpenWeatherMap = F("enabled");}} else {
   WeatherFunctions = false; StatusOpenWeatherMap = F("disabled");}
 
-  // Display switch-on time as a string
   if (LittleFS.exists("/display-on-time.txt")){
   DisplayOnTime = SetupLoad("display-on-time.txt");
   DisplayOnTime.trim(); // Remove spaces at the front and back
   } else {DisplayOnTime = F("");}
-  // Display switch-off time as a string
   if (LittleFS.exists("/display-off-time.txt")){
   DisplayOffTime = SetupLoad("display-off-time.txt");
   DisplayOffTime.trim(); // Remove spaces at the front and back
   } else {DisplayOffTime = F("");} 
 
 
-  // Check the plausibility of the information for Matrix Display Automatic On/Off
   CheckLEDMatrixDisplayOnOff();
 
-  // Brightness of the LED Matrix
   if (LittleFS.exists("/matrix_brightness.txt")){
   Brightness = SetupLoad("matrix_brightness.txt");
   if (Brightness == "" || Brightness == "L1") {Brightness = F("L1"); sendCmdAll(CMD_INTENSITY, 0);} // if the File is empty or error --> Level 1
@@ -156,13 +142,11 @@ if (SerialMonitor) {Serial.println(F("Nacist nastaveni hodin ..."));}
   if (Brightness == "L3") {sendCmdAll(CMD_INTENSITY, 2);} // Level 3
   if (Brightness == "L4") {sendCmdAll(CMD_INTENSITY, 3);} // Level 4
   if (Brightness == "L5") {sendCmdAll(CMD_INTENSITY, 4);}} else {Brightness = F("L1"); sendCmdAll(CMD_INTENSITY, 0);} // Level 5 - Level 1
-  // Double Point status
   if (LittleFS.exists("/status_doublepoint.txt")){
   String DPS = SetupLoad("status_doublepoint.txt");
   if (DPS == "" || DPS == "1") {DoublePointStatus = 1;} // if the File is empty or error
   if (DPS == "0") {DoublePointStatus = 0;}
   if (DPS == "2") {DoublePointStatus = 2;}} else {DoublePointStatus = 1;}
-  // ScrollText Speed
   if (LittleFS.exists("/status_scrolltexttime.txt")){
   String STT = SetupLoad("status_scrolltexttime.txt");
   if (STT == "25") {ScrollTextTime = 30; SetupSave("status_scrolltexttime.txt", "30");}
@@ -175,7 +159,6 @@ if (SerialMonitor) {Serial.println(F("Nacist nastaveni hodin ..."));}
   else if (STT == "60") {ScrollTextTime = 55; SetupSave("status_scrolltexttime.txt", "55");}}
   else {ScrollTextTime = 40;}
   
-  // Additional functions ON/OFF
   if (LittleFS.exists("/status_enhancedfunctions.txt")){
   String EF = SetupLoad("status_enhancedfunctions.txt");
   if (EF == "" || EF == "On") {EnhancedFunctions = true;}
@@ -198,7 +181,6 @@ if (SerialMonitor) {Serial.println(F("Nacist nastaveni hodin ..."));}
     }
  swait = false;} // during Load no Website Handle - off
 
-// *************************************************************************************************
 
 void CheckLEDMatrixDisplayOnOff() {
 bool MDTime;  
@@ -254,18 +236,15 @@ for (int i=0; i <= 59; i++){
 if (String(i) ==  CheckMDMinOff) {MDTime = true; break;}} 
 if (!MDTime) {DisplayOffTime = F("---");}}}}}}} // SSID - Ende  
 
-// *************************************************************************************************
 
 void SaveMatrixAdjustments(){
   swait = true;  // while Save no Website Handle - on
   if (littleFSInit == true) {
   if (SerialMonitor) {Serial.println(F("Ulozit nastaveni hodin ..."));}    
-  // Trim
   TempSSID.trim(); // SSID WLAN
   DisplayOnTime.trim(); // Matrix display switch-on time
   DisplayOffTime.trim(); // Matrix display switch-off time
   
-  // SSID speichern
   SetupSave("ssid.txt", TempSSID); // SSID WLAN
   SetupSave("ssid-passwd.txt", password); // Password WLAN
   // OpenWeatherMap API-Key und OpenWeatherMap City-ID
@@ -285,9 +264,7 @@ void SaveMatrixAdjustments(){
   }
  swait = false;}  // while Save no Website Handle - off
 
-// *************************************************************************************************
 
-// Load and save setup settings
 String SetupLoad(String file_name) {
 swait = true;  
 String result = F(""); // init
@@ -300,11 +277,10 @@ String result = F(""); // init
   }
   this_file.close();
   result.trim();
-  MyWaitLoop(10); //wait
+  MyWaitLoop(10);
   swait = false;
   return result;}
 
-// *************************************************************************************************
 
 bool SetupSave(String file_name, String contents) {
   swait = true;  
@@ -318,16 +294,14 @@ bool SetupSave(String file_name, String contents) {
       return false;
   }
   this_file.close();
-  MyWaitLoop(10); //wait
+  MyWaitLoop(10);
   swait = false;
   return true;}
 
-// *************************************************************************************************
 
-// Switch Display on and off using a Button
 void MatrixButtonOnOff(){
 if(digitalRead(PushButtonPin) == LOW){
-MyWaitLoop(500); //wait
+MyWaitLoop(500);
 Display = !Display;
 if (!Display && ClockWiFiConnectFail == false){  
 sendCmdAll(CMD_SHUTDOWN,0); // Display turn off
@@ -345,13 +319,12 @@ else
     printCharWithShift('.',5);
     }
     // Activate the “Access Point” after switching it off 10 times
-    APStart += 1; // inc  
+    APStart += 1;
     if (APStart == 10 && littleFSInit == true) {
-    ResetClock();} // Clock reset 
+    ResetClock();}
     }
-    delay(250);}} //wait
+    delay(250);}}
 
-// *************************************************************************************************
 
 String FormatedDateTimeEN(bool FDTHTML) {
 String DateTimeString = F("");
@@ -365,7 +338,6 @@ if (d < 10){DateTimeString += "0"+String(d);} else {DateTimeString += String(d);
 if (mo < 10){DateTimeString += "/0"+String(mo)+"/"+String(ye);} else {DateTimeString += "/"+String(mo)+"/"+String(ye);}
 return DateTimeString;}
 
-// *************************************************************************************************
 
 // Arduino OTA query only every 0.8 seconds and web server query only every 0.8 seconds.
 void HandleOTAandWebServer(){ 
@@ -373,12 +345,11 @@ if (millis() - hwsTime > 800) {
 hwsTime = millis(); 
 if (!swait) {
 server.handleClient();}} else {
-ArduinoOTA.handle();}} // OTA Query
+ArduinoOTA.handle();}}
 
-// *************************************************************************************************
 
 void wificonnect(bool Start) {
-WiFiConnectLoop = 0; // Variable reset  
+WiFiConnectLoop = 0;
 WiFi.mode(WIFI_STA);
 WiFi.begin(ssid, password);
 while (WiFi.status() != WL_CONNECTED) 
@@ -386,28 +357,25 @@ while (WiFi.status() != WL_CONNECTED)
 MyWaitLoop(500);
 if (SerialMonitor) {Serial.print(".");} 
 if (!ClockStart && Display) {printCharWithShift2('.',1);}
-MatrixButtonOnOff(); // Query Button
+MatrixButtonOnOff();
 WiFiConnectLoop += 1;
 if (WiFiConnectLoop >= MaxWiFiConnectLoop) {break;}
 }
 if (WiFi.status() != WL_CONNECTED)
 {ClockWiFiConnectFail = true;
-clr(); // Display Clear
+clr();
 refreshAll(); 
 APStart = 0; // "Access Point" Button Counter reset
 if (!Start) {if (SerialMonitor) {Serial.println(F("Pripojeni WiFi odpojeno ..."));}} else {StartFail = true;} 
 } else
 {
 ClockWiFiConnectFail = false;
-// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-if (SerialMonitor) {Serial.print("WiFi Connect-Loop: "+String(WiFiConnectLoop)+"/"+String(MaxWiFiConnectLoop));} // Time until connected
-// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+if (SerialMonitor) {Serial.print("WiFi Connect-Loop: "+String(WiFiConnectLoop)+"/"+String(MaxWiFiConnectLoop));}
 if (SerialMonitor) {
 Serial.println(F(""));
 Serial.print(F("Pripojeno k IP adrese: ")); 
 Serial.println(WiFi.localIP());}}}
 
-// *************************************************************************************************
 
 void WiFiUDPStart() { 
 Udp.begin(localPort);
@@ -420,35 +388,30 @@ setSyncInterval(86400); // Number of seconds between resynchronizations. 86400 =
 // setSyncInterval(60); // Test
 if (SerialMonitor) {Serial.println("UDP Server spusten - "+FormatedDateTimeEN(false));}}
 
-// *************************************************************************************************
 
 void WiFiUDPStop() {
 Udp.stop();
 if (SerialMonitor) {Serial.println("UDP Server zastaven - "+FormatedDateTimeEN(false));}}
 
-// *************************************************************************************************
 
 void WebServerStart() {
 server.begin();
 if (SerialMonitor) {Serial.println("Web Server spusten - "+FormatedDateTimeEN(false));}}
 
-// *************************************************************************************************
 
 void WebServerStop() {
 server.stop();
 if (SerialMonitor) {Serial.println("Web Server zastaven - "+FormatedDateTimeEN(false));}}
 
-// *************************************************************************************************
 
 void MyWaitLoop(int wlt){// Pause Loop
-waitloop = 0; // Variable reset
+waitloop = 0;
 while (waitloop < wlt) { // Pause in milliseconds{ 
 waitloop += 1; // inc waitloop 1
 delay(1);
-HandleOTAandWebServer();  // OTA and Web Server query
+HandleOTAandWebServer();
 yield();}} 
 
-// *************************************************************************************************
 
 // check a string to see if it is numeric and accept Decimal point and positiv negativ Value
 boolean IsNumeric(String str) {
@@ -463,7 +426,6 @@ if ( !(isDigit(str.charAt(i)) || str.charAt(i) == '.' )|| bPoint) {return false;
 if(str.charAt(i) == '.'){bPoint=true;};}}
 return true;}
 
-// *************************************************************************************************
 
 void ResetAPCounter() {
 String ResetValue[] = {"0","2", "4", "6", "8", "10", "12", "14" ,"16", "18", 
@@ -474,7 +436,6 @@ for (int i=0; i <= 30; i++){
 if  (String(m)+":"+String(s) == ResetValue[i]+":2") { 
 APStart = 0;}}} // "Reset Access Point" Button counter every 2 minutes
 
-// *************************************************************************************************
 
 void ResetClock() {
 APStart = 0; // Reset
@@ -485,11 +446,10 @@ if (LittleFS.exists("/ssid-passwd.txt")){
 LittleFS.remove("/ssid-passwd.txt");}
 MyWaitLoop(500); // 0,5 sek. wait 
 if (SerialMonitor) {Serial.println(F("Hodiny se restartují"));}
-if (!Display) {sendCmdAll(CMD_SHUTDOWN, 1);} // Switch on Display when off
+if (!Display) {sendCmdAll(CMD_SHUTDOWN, 1);}
 printStringWithShift("        +++     Hodiny se restartuji      +++           ",ScrollTextTime);
 ESP.restart();}
 
-// ************************************************************************************************
 
 int FormatedDisplayOffTime() {
 String fTime;
@@ -500,7 +460,6 @@ fTime.remove(DP, 1);
 } else {fTime = F("0");} 
 return fTime.toInt();}
 
-// *************************************************************************************************
 
 bool GoMatrixAction() { 
 bool LMOTH, DOffMinIntOffset;  
@@ -551,7 +510,6 @@ if (!LMOTH) {Serial.println(F("GoMatrixAction: False"));}
 Serial.println(F(""));}
 return LMOTH;}
 
-// *************************************************************************************************
 
 void SendHTMLString(String SHTMLString) {
 server.sendHeader("Cache-Control", "no-cache, no-store, must-revalidate");
@@ -560,7 +518,6 @@ server.sendHeader("Expires", "-1");
 server.send(200, "text/html", SHTMLString);
 SHTMLString = F("");} // String leeren
 
-// *************************************************************************************************
 
 String Politeness(bool hasOwner) {
 String PReturn = F("");  
@@ -575,10 +532,3 @@ if (h >= 18 && h < 21)  {PReturn = F("        +++  Dobry vecer ...   uvidime se 
 if (h >= 21 && h <= 23) {PReturn = F("        +++  Dobrou noc  +++           ");}} 
 return PReturn; 
 }
-
-// *************************************************************************************************
-
-
-
-// *************************************************************************************************
-// *************************************************************************************************

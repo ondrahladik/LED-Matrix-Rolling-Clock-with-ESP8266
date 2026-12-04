@@ -1,12 +1,4 @@
-/*******************************************************************************************
- ** Author:  Mario Ammerschuber                                                           **
- ** Date:    February 2024                                                                **
- ** Board:   LOLIN (WEMOS) D1 R2 und mini                                                 ** 
- ** Lizenz:  Creative Commons Zero v1.0 Universal                                         **
- *******************************************************************************************
-*/
-
-/************************( Importing the libraries )************************/
+// Author: Mario Ammerschuber (2024). Board: LOLIN (WEMOS) D1 R2 / D1 mini. License: CC0 1.0.
 
 #include <ESP8266WiFi.h>                    // Install via library
 #include <ArduinoOTA.h>                     // Install via library
@@ -21,34 +13,31 @@
 #include <string.h>
 #include "LedControl.h"                     // Install via library
 
-ESP8266WebServer server(80); // Webserver on Port 80 
+ESP8266WebServer server(80);
 
 // Owner details used for greetings and birthdays
 String OwnerFirstName = "";
 String OwnerLastName = "";
 String OwnerGender = ""; // male or female
-String OwnerBirthday = ""; // day.month, e.g. 17.3
+String OwnerBirthday = ""; // day.month
 
-int APIPA1 = 192; int APIPA2 = 168; int APIPA3 = 4; int APIPA4 = 1; // Default = 192.168.4.1
-int ScrollClockTime  = 80; // Scroll Delay when the Time is Animated    80 = Default
-bool MidnightGhost = true; // true = show a ghost at midnight / false= not show a ghost at midnight
-bool SerialMonitor = false; // Serial-Monitor   true = On / false = Off
-bool FormatFileSystem = false; // true = Deletes all stored Files in the Filesystem !!!  /  false = default
-const int PushButtonPin = D3; // Hardware-PushButton-Pin (D3 = GPIO 0)
+int APIPA1 = 192; int APIPA2 = 168; int APIPA3 = 4; int APIPA4 = 1; // Captive portal address
+int ScrollClockTime = 80;
+bool MidnightGhost = true; // Show the ghost at midnight
+bool SerialMonitor = false; // Enable serial diagnostics
+bool FormatFileSystem = false; // true formats LittleFS at startup
+const int PushButtonPin = D3; // D3 / GPIO 0
 
-// ###### Display Times for OpenWeatherMAP ##############################################################
+// Display schedule in minutes past each hour
+int OnlyTempViewTimeCount = 6;
+String OnlyTempViewTime[] = {"3","12","21","36","48","57"};
+int OnlyHumViewTimeCount = 5;
+String OnlyHumViewTime[] = {"6","24","33","39","51"};
+int DateViewTimeCount = 5;
+String DateViewTime[] = {"9","18","27","42","54"};
+int FullWeatherViewTimeCount = 3;
+String FullWeatherViewTime[] = {"15","30","45"};
 
-// Actions every 3 Minutes
-int OnlyTempViewTimeCount = 6; // Number of Times
-String OnlyTempViewTime[] = {"3","12","21","36","48","57"}; // Show outdoor temperature (Minute)
-int OnlyHumViewTimeCount = 5; // Number of Times
-String OnlyHumViewTime[] = {"6","24","33","39","51"}; // Display outdoor air humidity (Minute)
-int DateViewTimeCount = 5; // Number of Times
-String DateViewTime[] = {"9","18","27","42","54"}; // Current Date and Greetings (Minute)
-int FullWeatherViewTimeCount = 3; // Number of Times
-String FullWeatherViewTime[] = {"15","30","45"}; // Full Weather (Minute)
-
-//##############################################################################################################################################
 
 String ssid = "";       // SSID of local network 
 String TempSSID = "";   // Temp SSID of local network 
@@ -143,19 +132,16 @@ int APStart = 0;
 bool ClockStart = true;
 int humidity = -1; // Humidity of OpenWeatherMAP
 
-/***************************************** ( Setup ) ****************************************/
 void setup() {
   // system_update_cpu_freq(SYS_CPU_160MHZ); // Set CPU clock to 160MHz
   if (SerialMonitor) {Serial.begin(115200);} // Initialize Serial Connection with 115200 baud
   delay(250); //waits for data
   clearscreen(); // Serial Monitor clear screen
 
-// #####################################################################################
 // für autobrightness (Photoresistor)
 // pinMode(A0, INPUT); 
   // Initialize Button
    pinMode(PushButtonPin, INPUT_PULLUP); // (default PushButtonPin = D3)
-// #####################################################################################
 
   // LEDControl.h
   for(int index=0;index<lc.getDeviceCount();index++) {
@@ -185,7 +171,7 @@ void setup() {
   printStringWithShift("                              +++\
          Hodiny se restartují      +++           ",ScrollTextTime);
   MyWaitLoop(5000); // short wait
-  ESP.restart(); // Restart Clock
+  ESP.restart();
   }}
 
   if (SerialMonitor) {
@@ -215,7 +201,6 @@ void setup() {
   if (SerialMonitor) {Serial.println(F("Startuji UDP-Server  ..."));}
   WiFiUDPStart();  // Start UPD Server
 
-  // #######################################################################################
   // Arduino OTA/DNS
   if (SerialMonitor) {Serial.println(F("Startuji Arduino OTA/DNS-Server ... - URL: http://ledmatrixclock.local"));}
   ArduinoOTA.setHostname("ledmatrixclock");
@@ -229,7 +214,6 @@ void setup() {
   ArduinoOTA.begin();
   // Start TCP (HTTP) Server
   WebServerStart();
-  // #####################################################################################
   if (SerialMonitor) {
   if (!WeatherFunctions) {
   Serial.println(F(""));
@@ -342,7 +326,7 @@ void setup() {
   if (OwnerFirstName != "") { 
   SText = Politeness(true);} else {SText = Politeness(false);}
   printStringWithShift(SText.c_str(),ScrollTextTime);
-  sendCmdAll(CMD_SHUTDOWN,0); // Display off
+  sendCmdAll(CMD_SHUTDOWN,0);
   if (SerialMonitor) {Serial.println("Matrix vypnuty v "+ String(h) + ":" + String(m));}}}
 
   DateString = ExpandedDateEN(); // Calculate Date and Calendar Week
@@ -368,11 +352,8 @@ void setup() {
   printCharWithShift('.',ScrollTextTime);
     printCharWithShift('.',ScrollTextTime);
       printCharWithShift('.',ScrollTextTime);
-      // ########################################################
        CaptivePortal();}}} // Start Captive Portal (WiFi-Manager)
-      // ######################################################## 
 
-/*************************************(Main Program)**************************************/
 
 void loop() {  
 if (ssid == "") {getTimeLocal(); server.handleClient();} else {
@@ -406,7 +387,7 @@ if (ssid == "") {getTimeLocal(); server.handleClient();} else {
   WebServerStart(); // start Webserver
   if (Display) {printStringWithShift("        +++       WiFi pripojeni: obnoveno...       +++           ",ScrollTextTime);}
   MyWaitLoop(1000);
-  sendCmdAll(CMD_SHUTDOWN,0); // Display off
+  sendCmdAll(CMD_SHUTDOWN,0);
   if (DoublePointStatus == 0) {
   dots = 0;} else {dots = 1;}  // Doublepoint Status
   for (int i=0; i <= 60; i++){
@@ -415,14 +396,14 @@ if (ssid == "") {getTimeLocal(); server.handleClient();} else {
   HandleOTAandWebServer();  // OTA and web server query  
   getAnimClock(false);} // Show / Calculate Time
   printStringWithShift("           ",1);
-  sendCmdAll(CMD_SHUTDOWN,1); // Display on
+  sendCmdAll(CMD_SHUTDOWN,1);
   ClockScrollIn();}} // Scroll the time in the Display 
 
   // Only if there is a WiFi Connection
   if (!ClockWiFiConnectFail) { 
-  HandleOTAandWebServer();  // OTA and Web Server query 
+  HandleOTAandWebServer();
   if (StartFail) {if (SerialMonitor) {Serial.println(F("Hodiny se restartuji..."));}
-  if (!Display) {sendCmdAll(CMD_SHUTDOWN, 1);} // Switch on Display when off
+  if (!Display) {sendCmdAll(CMD_SHUTDOWN, 1);}
   printStringWithShift("        +++       Hodiny se restartuji      +++           ",ScrollTextTime); 
   ESP.restart();} // Restart the Clock if there are WiFi problems
 
@@ -436,7 +417,6 @@ if (OwnerFirstName != "") {
 String SHT= "       +++   Vitejte  "+cleanText(OwnerFirstName)+"    ---    Hodiny jsou spusteny...       +++                    "; 
 printStringWithShift(SHT.c_str(), ScrollTextTime);} else {
 printStringWithShift("       +++     Hodiny jsou spusteny...     +++                    ", ScrollTextTime);} 
-// ***************************************************************************************************************************
 Greetings(); // First, greetings and Holidays if available 
 sendCmdAll(CMD_SHUTDOWN,0); // Display switch off
 if (DoublePointStatus == 0)
@@ -479,7 +459,7 @@ await = false;} // Start of the clock - End
   await = true; 
   for (int i=0; i <= 50; i++){ 
   MyWaitLoop(10);     
-  HandleOTAandWebServer();  // OTA and Web Server query  
+  HandleOTAandWebServer();
   getAnimClock(false);} // Show / Calculate Time   
   printStringWithShift("           ",1);  
   sendCmdAll(CMD_SHUTDOWN,1); // Matrix turn on
@@ -521,7 +501,7 @@ await = false;} // Start of the clock - End
     await = true;
     // *** Outdoor Air Humidity ***
     if (WeatherFunctions && AccessOpenWeatherMap){
-    getWeatherData();  // Get current Weather Data (download)
+    getWeatherData();
     SIC = true; // ScrollIn Clock
     printStringWithShift(AHum.c_str(), ScrollTextTime); // Display Outdoor Humidity
     if (StatusOpenWeatherMap == "OK") { MyWaitLoop(10000);} // short wait (10 sec. - default)
@@ -536,15 +516,13 @@ await = false;} // Start of the clock - End
   if  (String(m)+":"+String(s) == DateViewTime[i]+":10") {PDP = true;} // Doublepoint on      
   if  (String(m)+":"+String(s) == DateViewTime[i]+":11") { 
     await = true;
-    // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     DateString = ExpandedDateEN(); // Calculate date with calendar week
     SIC = true; // ScrollIn Clock
     printStringWithShift(DateString.c_str(), ScrollTextTime); // Output date with calendar week
     Greetings(); // Display Greetings and Holidays
-    // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
     if (SIC) {ClockScrollIn(); SIC = false;} // ScrollIn Clock 
-    waitloop = 0; // Variable reset
+    waitloop = 0;
     PDP = false; //Doublepoint permanently off again when flashing mode
     await = false;}}}
 
@@ -554,7 +532,7 @@ await = false;} // Start of the clock - End
   if  (String(m)+":"+String(s) == FullWeatherViewTime[i]+":10") {PDP = true;} // Doublepoint on   
   if  (String(m)+":"+String(s) == FullWeatherViewTime[i]+":11") { 
   await = true;
-  getWeatherData(); // Get current Weather Data (download)
+  getWeatherData();
   printStringWithShift(weatherString.c_str(), ScrollTextTime);
   ClockScrollIn(); // ScrollIn Clock 
   PDP = false; //Doublepoint permanently off again when flashing mode

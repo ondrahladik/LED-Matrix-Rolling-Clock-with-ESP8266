@@ -1,4 +1,3 @@
-/*-------- NTP-Server code ----------*/
 
 // -------------------------------- Timezone. ----------------------------------- //
 // Edit these Lines According to your Time Zone and Daylight saving Time.
@@ -7,7 +6,6 @@ TimeChangeRule CEST = {"CEST", Last, Sun, Mar, 2, 120};     // Central European 
 TimeChangeRule CET = {"CET ", Last, Sun, Oct, 3, 60};       // Central European Time
 Timezone CE(CEST, CET);
 
-// =============================================================================================================================
 
 const int NTP_PACKET_SIZE = 48; // NTP time in the first 48 bytes of the message
 byte packetBuffer[NTP_PACKET_SIZE]; // Buffer for incoming and outgoing packets
@@ -49,7 +47,6 @@ time_t getNtpTime() {
       secsSince1900 |= (unsigned long)packetBuffer[43];
       return secsSince1900 - 2208988800UL + timeZone * SECS_PER_HOUR;}}
   if (SerialMonitor) {Serial.println("Server NTP neodpovida - "+FormatedDateTimeEN(false));}
-  // return 0; // returns 0 if the time cannot be determined.
   printStringWithShift("        +++        Server NTP neodpovida !      +++           ",ScrollTextTime);
   // Clock Restart
   if (SerialMonitor) {Serial.println("Hodiny se restartuji  - "+FormatedDateTimeEN(false));}
@@ -57,7 +54,6 @@ time_t getNtpTime() {
   ESP.restart();
   return false;}
 
-// =============================================================================================================================
 
 // send an NTP request to the time server at the given address
 void sendNTPpacket(IPAddress &address) {

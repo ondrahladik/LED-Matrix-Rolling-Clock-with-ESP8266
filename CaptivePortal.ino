@@ -1,9 +1,7 @@
-/* ***************** Captive Portal *********************/
 IPAddress cpIP(APIPA1, APIPA2, APIPA3, APIPA4);  // Captive Portal IP-Adresse - Outdoor of the router's own DHCP range - Default = 192.168.4.1
 
 String ProgramName = "LED-Matrix-Clock";
 
-// *****************************************************************************************************************************************************
 
 void CaptivePortal(){
 // Start Captive Portal (Access Point)
@@ -15,24 +13,21 @@ server.onNotFound(WebSiteNotFound);
 server.on("/", handlePortal);
 server.begin();}
 
-// *****************************************************************************************************************************************************
 
 void handlePortal() {
 String HTMLString;
 if (ProgramName == "") {ProgramName = F("Hostname");} 
 // When saved button was pressed 
 if (server.method() == HTTP_POST) {
-    // Save settings
-    TempSSID = server.arg("ssid"); // Wifi SSID
-    password = server.arg("password"); // Wifi SSID Passwort
-    weatherKey = server.arg("apikey"); // OpenWeatherMap - API-Key
-    cityID = server.arg("cityid"); // OpenWeatherMap - City ID
-    // Trim Strings
+    TempSSID = server.arg("ssid");
+    password = server.arg("password");
+    weatherKey = server.arg("apikey");
+    cityID = server.arg("cityid");
     TempSSID.trim(); password.trim(); weatherKey.trim(); cityID.trim();
 
     if (TempSSID != "" && password != "") { 
-    Serial.println("SSID: "+TempSSID); // Wifi SSID
-    Serial.println("Passwort: "+String(password)); // Wifi SSID Passwort
+    Serial.println("SSID: "+TempSSID);
+    Serial.println("Passwort: "+String(password));
 
     if (littleFSInit){
     HTMLString = F("<!doctype html><html lang='en-GB'>");
@@ -59,7 +54,7 @@ if (server.method() == HTTP_POST) {
     HTMLString += F("</main>");
     HTMLString += F("</body>");
     HTMLString += F("</html>");
-    SendHTMLString(HTMLString); // Send HTMLString 
+    SendHTMLString(HTMLString);
     SaveMatrixAdjustments(); // Save entries in the file system
     MyWaitLoop(500); // 0,5 sek. warten 
     if (SerialMonitor) {Serial.println(F("Prístup k datum ulozen... "));} 
@@ -94,7 +89,7 @@ if (server.method() == HTTP_POST) {
     HTMLString += F("</main>");
     HTMLString += F("</body>");
     HTMLString += F("</html>");
-    SendHTMLString(HTMLString); // Send HTMLString 
+    SendHTMLString(HTMLString);
     printStringWithShift("        +++       Pristupova data a nastaveni nebyly ulozeny !     +++           ",ScrollTextTime);
     // Reset
     printStringWithShift("        +++       Hodiny se restartuji      +++           ",ScrollTextTime);
@@ -126,20 +121,19 @@ if (server.method() == HTTP_POST) {
     HTMLString += F("</main>");
     HTMLString += F("</body>");
     HTMLString += F("</html>");
-    SendHTMLString(HTMLString);} // Send HTMLString 
+    SendHTMLString(HTMLString);}
   } else {
     // Captive Portal Settings
     server.setContentLength(CONTENT_LENGTH_UNKNOWN);  
-    SendHTMLString(""); // Send HTMLString 
-    server.sendContent(CPRootHTMLString_1()); // 1. Teil
-    server.sendContent(CPRootHTMLString_2()); // 2. Teil
-    server.sendContent(CPRootHTMLString_3()); // 3. Teil
+    SendHTMLString("");
+    server.sendContent(CPRootHTMLString_1());
+    server.sendContent(CPRootHTMLString_2());
+    server.sendContent(CPRootHTMLString_3());
     MyWaitLoop(100);
     server.client().flush();
     MyWaitLoop(100);
     server.client().stop();}}
 
-// *****************************************************************************************************************************************************
 
 String CPRootHTMLString_1(){
 String HTMLString;  
@@ -167,14 +161,12 @@ String HTMLString;
     HTMLString += F("<br/>");
     return HTMLString;} 
 
-// *****************************************************************************************************************************************************
 
 String CPRootHTMLString_2(){
 String HTMLString, ssidsearch; 
 int loops = 0; // for Sort SSID's 
-int n = WiFi.scanNetworks(false, false); //WiFi.scanNetworks(async, show_hidden)
+int n = WiFi.scanNetworks(false, false);
     if (n > 0) {
-     // WLAN's sort by RSSI
     int indices[n];
     int skip[n];
     int o = n;
@@ -196,7 +188,6 @@ int n = WiFi.scanNetworks(false, false); //WiFi.scanNetworks(async, show_hidden)
           if (ssidsearch == WiFi.SSID(indices[j])) {
             indices[j] = -1;}}}
     for (int i = 0; i < n; ++i){
-    // Print SSID 
     if (i == 0) {
     HTMLString += "<h7 onclick='SetSSID"+(String)i+"()' id='fssid"+(String)i+"'>" + WiFi.SSID(indices[i]) + "</h7>";} else {
     HTMLString += "<h6 onclick='SetSSID"+(String)i+"()' id='fssid"+(String)i+"'>" + WiFi.SSID(indices[i]) + "</h6>";}
@@ -219,7 +210,6 @@ int n = WiFi.scanNetworks(false, false); //WiFi.scanNetworks(async, show_hidden)
     // ******************************************* Parameter ************************************************************************************************************************************  
     return HTMLString;}  
 
-// *****************************************************************************************************************************************************
 
 String CPRootHTMLString_3(){
     String HTMLString;
@@ -235,7 +225,6 @@ String CPRootHTMLString_3(){
     HTMLString += F("</html>");
     return HTMLString;}
 
-// *****************************************************************************************************************************************************
 
 void WebSiteNotFound() {
 String HTMLString;   
@@ -265,7 +254,4 @@ HTMLString += F("<a href =\"/\"><button class=\"button\">zpět na domovskou str�
 HTMLString += F("</main>");
 HTMLString += F("</body>");
 HTMLString += F("</html>");    
-SendHTMLString(HTMLString);} // Send HTMLString   
-
-// *****************************************************************************************************************************************************
-// *****************************************************************************************************************************************************
+SendHTMLString(HTMLString);}

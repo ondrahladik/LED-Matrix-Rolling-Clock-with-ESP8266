@@ -10,11 +10,8 @@ void getTimeLocal() {
   h = hour(tTlocal);
   m = minute(tTlocal);
   s = second(tTlocal);
-  //localMillisAtUpdate = millis();
-  //client.stop();
 }
 
-// =======================================================================
 
 void getAnimClock(bool AnimWait) { 
 getTimeLocal(); // get current time 
@@ -45,19 +42,14 @@ getTimeLocal(); // get current time
       digtrans[i]--;}}
   dy=0;
   setCol(15,dots ? B00100100 : 0);
-  // setCol(16,dots ? B00100100 : 0);
   refreshAll();
   if (AnimWait) {MyWaitLoop(ScrollClockTime);}} // Time scrolling speed
 
-// =======================================================================
 
 int FormatedTime() {
 String fTime, fsh, fsm;  
 getTimeLocal(); // get current time
 if (h < 10) {fsh = "0"+String(h);} else {fsh = String(h);}  
 if (m < 10) {fsm = "0"+String(m);} else {fsm = String(m);}  
-// if (s < 10) {fss = "0"+String(s);} else {fss = String(s);}  
 fTime =fsh+fsm;
 return fTime.toInt();}
-
-// =======================================================================

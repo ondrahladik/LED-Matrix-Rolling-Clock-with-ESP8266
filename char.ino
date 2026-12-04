@@ -13,7 +13,6 @@ void showDigit(char ch, int col, const uint8_t *data)
     }
 }
 
-// =======================================================================
 
 void setCol(int col, byte v)
 {
@@ -23,7 +22,6 @@ void setCol(int col, byte v)
     if(!dy) scr[col] = v; else scr[col] |= dy>0 ? v>>dy : v<<-dy;
 }
 
-// =======================================================================
 
 int showChar(char ch, const uint8_t *data)
 {
@@ -35,53 +33,49 @@ int showChar(char ch, const uint8_t *data)
   return w;
 }
 
-// =======================================================================
 
 void printCharWithShift(unsigned char c, int shiftDelay) {
   if (c < ' ' || c > '~'+32) return;
   c -= 32;
   int w = showChar(c, font);
   for (int i=0; i<w+1; i++) {
-    yield(); // Equivalent zu  Application.ProcessMessages; 
+    yield();
     MyWaitLoop(shiftDelay);
     scrollLeft();
     refreshAll();
-    HandleOTAandWebServer();  // OTA und Webserver Abfrage
-    yield(); // Equivalent zu  Application.ProcessMessages; 
+    HandleOTAandWebServer();
+    yield();
   }
 }
 
-// =======================================================================
 
 void printCharWithShift2(unsigned char c, int shiftDelay) {
   if (c < ' ' || c > '~'+32) return;
   c -= 32;
   int w = showChar(c, font);
   for (int i=0; i<w+1; i++) {
-    yield(); // Equivalent zu  Application.ProcessMessages; 
+    yield();
     MyWaitLoop(shiftDelay);
     refreshAll();
-    HandleOTAandWebServer();  // OTA und Webserver Abfrage
-    yield(); // Equivalent zu  Application.ProcessMessages; 
+    HandleOTAandWebServer();
+    yield();
   }
 }
 
-// =======================================================================
 
 void printCharWithShift3(unsigned char c, int shiftDelay) {
   c -= 32;
   int w = showChar(c, clockfont);
   for (int i=0; i<w; i++) {
-    yield(); // Equivalent zu  Application.ProcessMessages; 
+    yield();
     MyWaitLoop(shiftDelay);
     scrollLeft();
     refreshAll();
-    HandleOTAandWebServer();  // OTA und Webserver Abfrage
-    yield(); // Equivalent zu  Application.ProcessMessages; 
+    HandleOTAandWebServer();
+    yield();
   }
 }
 
-// =======================================================================
 
 void printStringWithShift(const char* s, int shiftDelay)
 {  
@@ -95,7 +89,6 @@ RunText = false;
 }  
 }
 
-// =======================================================================
 
 void printStringWithShift3(const char* s, int shiftDelay){
 if (!RunText) { 
@@ -105,7 +98,6 @@ RunText = true;
     s++;}
 RunText = false;}}
 
-// =======================================================================
 
 String cleanText(String text) {
   text.replace("’", "'");
@@ -151,5 +143,3 @@ String cleanText(String text) {
   text.replace("»", "'");
   text.replace("«", "'");
   return text;}
-// =======================================================================
-// =======================================================================

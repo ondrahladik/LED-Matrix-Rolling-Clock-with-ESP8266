@@ -1,37 +1,32 @@
-// Web Server Homepage
 void handleRoot() { 
-// send Data
 if (!MEP){
 server.setContentLength(CONTENT_LENGTH_UNKNOWN);  
-SendHTMLString(""); // Send HTMLString                    
-server.sendContent(RootHTMLString_1());  // 1. Part
-server.sendContent(RootHTMLString_2());  // 2. Part
-server.sendContent(RootHTMLString_3());  // 3. Part
-server.sendContent(RootHTMLString_4());  // 4. Part
-server.sendContent(RootHTMLString_5());  // 5. Part
-server.sendContent(RootHTMLString_6());  // 6. Part
-server.sendContent(RootHTMLString_7());  // 7. Part
-server.sendContent(RootHTMLString_11()); // 11. Part
+SendHTMLString("");
+server.sendContent(RootHTMLString_1());
+server.sendContent(RootHTMLString_2());
+server.sendContent(RootHTMLString_3());
+server.sendContent(RootHTMLString_4());
+server.sendContent(RootHTMLString_5());
+server.sendContent(RootHTMLString_6());
+server.sendContent(RootHTMLString_7());
+server.sendContent(RootHTMLString_11());
 server.client().flush();
 MyWaitLoop(100); // short pause so that the memory can be emptied
 server.client().stop();
 if (RebootNow) {
 if (!Display) {
 printStringWithShift("           ",ScrollTextTime);
-sendCmdAll(CMD_SHUTDOWN,1); // Display on  
-} // Switch on Display when off  
+sendCmdAll(CMD_SHUTDOWN,1);
+}
 printStringWithShift("        +++       Hodiny se restartuji      +++           ",ScrollTextTime); 
-ESP.restart();} // Restart Clock
+ESP.restart();}
 if (littleFSInit && ResetNow) {ResetClock();}}} // Settings to Standard - WLAN Access Data will be deleted
 
-/********************************************************************************************************************************************************/
 
 String RootHTMLString_1(){
 /* &nbsp = Space | <meta http-equiv=\"refresh\" content=\"60\">\ = Refresh all 60 sec*/ 
 String RefreshTime = F("60"); // Refresh Website after X seconds
   String HTMLString = F("");
-  // Check HTML Substring
-// 1. Part of the HTML string
   HTMLString = F("<!DOCTYPE html><html lang='en-GB'>"); 
   HTMLString += F("<head>");
   HTMLString += F("<title>LED hodiny</title>");
@@ -48,12 +43,9 @@ HTMLString += F("</style>");
   HTMLString += F("<hr style=\"border-top: 3px solid #095484;margin-left: 0px;width: auto;\">");
   return HTMLString;}
 
-/********************************************************************************************************************************************************/
 
 String RootHTMLString_2(){ 
-// Selection of brightness of the Matrix and Runtime of the Clock
   String HTMLString = F("");
-  // 2. Teil des HTML-Strings
   HTMLString = F("<h2>Displej: ZAP / VYP / TEST / Úrovně jasu:</h2>");
   if (!Display) { 
   HTMLString += CreateButton("Display ZAP","mon","","110","10","");
@@ -78,12 +70,10 @@ String RootHTMLString_2(){
   HTMLString += F("<p></p>");
   return HTMLString;}
 
-/********************************************************************************************************************************************************/
 
 String RootHTMLString_3(){
 String HTMLString = F("");
 String DisplayAutomaticOnOff = F("");  
-// Display automatically ON/OFF if specified in Access Point
   if (DisplayOnTime != "" && DisplayOffTime != ""){
   DisplayAutomaticOnOff = "Automatické zapínání displeje v &nbsp;"+FDOnTime+"&nbsp;&nbsp; hodin<br />Automatické vypínání displeje v &nbsp;"+FDOffTime+"&nbsp;&nbsp; hodin";} else {
   if (DisplayOnTime == "" && DisplayOffTime == ""){
@@ -92,18 +82,15 @@ String DisplayAutomaticOnOff = F("");
   DisplayAutomaticOnOff = "Automatické zapínání displeje v &nbsp;"+FDOnTime+"&nbsp;&nbsp; hodin";} else {
   if (DisplayOffTime != ""){
   DisplayAutomaticOnOff = "Automatické vypínání displeje v &nbsp;"+FDOffTime+"&nbsp;&nbsp; hodin";}}}}
-// 3. Part of the HTML string
 HTMLString = "<h4>"+DisplayAutomaticOnOff+"</h4>";
 HTMLString += F("<a href =\"/cdof\"><button class=\"button\" style=\"margin-right: 10px; height: 24px; font-size: 14px; font-weight: bold; width: 80px;\">Změnit</button></a>");
 HTMLString += F("<p></p>");
 HTMLString += F("<hr style=\"border-top: 3px solid #095484;margin-left: 0px;width: auto;\">");
 return HTMLString;}  
 
-/********************************************************************************************************************************************************/
 
 String RootHTMLString_4(){ // Status Doublepoint
   String HTMLString = F("");
-  // 4. Part of the HTML string
   HTMLString = F("<h2>Dvojtečka v hodinách:</h2>");
   if (!Display) {
   if (DoublePointStatus == 2){
@@ -129,11 +116,9 @@ String RootHTMLString_4(){ // Status Doublepoint
   HTMLString += F("<hr style=\"border-top: 3px solid #095484;margin-left: 0px;width: auto;\">");
   return HTMLString;}
 
-/********************************************************************************************************************************************************/
 
 String RootHTMLString_5(){ // ScrollText Speedlevel
 String HTMLString = F("");
-  // 5. Part of the HTML string
   HTMLString = F("<h2>Rychlost posouvání textu:</h2>"); 
   if (!Display) { 
   HTMLString += CreateButton("Úroveň",""," 1","80","10","disabled");
@@ -153,7 +138,6 @@ String HTMLString = F("");
   HTMLString += F("<hr style=\"border-top: 3px solid #095484;margin-left: 0px;width: auto;\">");
   return HTMLString;}
 
-/********************************************************************************************************************************************************/
 
 String RootHTMLString_6(){ // Additional functions
 String HTMLString = F("");
@@ -163,11 +147,10 @@ EF =  CreateButton("ZAP","zfon","","80","10","");
 EF += CreateButton("VYP","zfoff","","80","10","");} else {
 EF =  CreateButton("ZAP","zfon","","80","10","");
 EF += CreateButton("VYP","zfoff","","80","10","");}
-// 6. Part of the HTML string
 HTMLString = F("<h2>Doplňkové funkce &nbsp;ZAP / VYP: &nbsp;(Datum, Narozeniny)</h2>");
-HTMLString += EF; // Additional functions (date, birthdays) - ON/OFF
-if (EnhancedFunctions && GreetingsToday && GT1 != "") { // GT1 = Birthdays and other Greetings   
-HTMLString += "<a style=\"font-family:arial; color: aqua; font-size: 16px; margin-left: 40px;\">ToDay: &nbsp;&nbsp;"+GT1+"</a>";} else { // Additional features
+HTMLString += EF;
+if (EnhancedFunctions && GreetingsToday && GT1 != "") {
+HTMLString += "<a style=\"font-family:arial; color: aqua; font-size: 16px; margin-left: 40px;\">ToDay: &nbsp;&nbsp;"+GT1+"</a>";} else {
 if (EnhancedFunctions) {
 HTMLString += "<a style=\"font-family:arial; color: aqua; font-size: 16px; margin-left: 40px;\">&nbsp;&nbsp;"+DateString+"</a>";} else {
 HTMLString += F("<a style=\"font-family:arial; color: aqua; font-size: 16px; margin-left: 40px;\"></a>");}}
@@ -175,13 +158,10 @@ HTMLString += F("<p></p>");
 HTMLString += F("<hr style=\"border-top: 3px solid #095484;margin-left: 0px;width: auto;\">");
 return HTMLString;}
 
-/********************************************************************************************************************************************************/
 
 String RootHTMLString_7() { // Display Weather Data from OpenWeatherMap
-// Enable/disable Weather Data
 String HTMLString = F("");
 String OWMA = F("");
-// Show OpenWeatherMap Status or not
 if (AccessOpenWeatherMap) {
 if (WeatherFunctions) {
 OWMA =  CreateButton("ZAP","owmfon","","80","10","");
@@ -199,7 +179,7 @@ if (WeatherFunctions && StatusOpenWeatherMap == "enabled" && Display) {
 OWMA += F("<a style=\"font-family:arial;color:aqua; font-size: 16px; font-weight: bold; margin-left: 40px;\">Stav: &nbsp;enabled</a>");} 
 if (WeatherFunctions && StatusOpenWeatherMap == "OK" && Display) {
 String WSTemp = String(temp, 0); WSTemp.trim();
-if (IsNumeric(WSTemp) && IsNumeric(String(humidity))) { // Check Temperatur und Luftfeuchte 
+if (IsNumeric(WSTemp) && IsNumeric(String(humidity))) {
 OWMA += "<a style=\"font-family:arial;color:#27e835; font-size: 16px; font-weight: bold; margin-left: 40px;\">Stav: &nbsp;OK - "+OWMLastConnectionDateTime+"";
 OWMA += "&nbsp;&nbsp;&nbsp;&nbsp;(OT=&nbsp;"+WSTemp+"°C &nbsp;/&nbsp; OH=&nbsp;"+String(humidity)+"%)</a>";} else {
 OWMA += "<a style=\"font-family:arial;color:#ff525a; font-size: 16px; font-weight: bold; margin-left: 40px;\">Stav: &nbsp;Error - "+OWMLastConnectionDateTime+"</a>";}} 
@@ -212,14 +192,12 @@ OWMA =  CreateButton("ZAP","owmfon","","80","10","disabled");
 OWMA += CreateButton("VYP","owmfoff","","80","10","disabled");
 OWMA += CreateButton("POČASÍ","aowmn","","80","10","disabled");
 OWMA += F("<a style=\"font-family:arial;color:#ff525a;font-size: 16px; font-weight: bold; margin-left: 40px;\">OpenWeatherMap není aktivní !</a>");}
-// 7. Part of the HTML string  
 HTMLString =  F("<h2>Zobrazit aktuální údaje o počasí z ---OpenWeatherMAP--- &nbsp; ZAP / VYP / POČASÍ / STAV:</h2>");
 HTMLString += OWMA;
 HTMLString += F("<p></p>");
 HTMLString += F("<hr style=\"border-top: 3px solid #095484;margin-left: 0px;width: auto;\">");
 return HTMLString;}
 
-/********************************************************************************************************************************************************/
 
 String RootHTMLString_11() { // Softwareversion
 String HTMLString = F("");
@@ -228,14 +206,12 @@ HTMLString += F("</body>");
 HTMLString += F("</html>");
 return HTMLString;}
 
-/********************************************************************************************************************************************************/ 
 
 void HTMLAnswer(String WebFunction) {
 server.sendHeader("Location", "/", true);
 server.send(303, "text/plain", "");
 }
 
-/********************************************************************************************************************************************************/
 
 void ActualWeather() {
 String HTMLString = F(""); 
@@ -260,12 +236,10 @@ HTMLString += "<h3>"+WPweatherString+"</h3>";
 HTMLString += F("<a href =\"/\"><button class=\"button\" style=\"margin-left: 10px;height: 48px; width: 180px;font-size: 16px;\">zpět na domovskou stránku</button></a>");
 HTMLString += F("</body>");
 HTMLString += F("</html>"); 
-SendHTMLString(HTMLString); // Send HTMLString 
+SendHTMLString(HTMLString);
 HTMLString = F("");} else {PleaseWait();}}
 
-/********************************************************************************************************************************************************/
 
-// Matrix On
 void MatrixOn() {
 if (!MEP) {  
 if (!await){  
@@ -274,16 +248,14 @@ await = true;
 MEP = true;    
 if (SerialMonitor) {Serial.println(F("LED displej byl zapnut."));}  
 printStringWithShift("           ",1);
-sendCmdAll(CMD_SHUTDOWN,1); // // Display on
+sendCmdAll(CMD_SHUTDOWN,1);
 ClockScrollIn(); // Clock scroll in
 MyWaitLoop(100); // short wait
 HTMLAnswer("MatrixOn");
 Display = true; MEP = false; await = false;} else {HTMLAnswer("MatrixIsOn");}
 } else {PleaseWait();}}}
 
-/********************************************************************************************************************************************************/
 
-// Matrix Off
 void MatrixOff() { 
 if (!await){  
 if (Display) { 
@@ -297,22 +269,19 @@ if (OwnerFirstName != "") {
 SText = Politeness(true);} else {SText = Politeness(false);}
 printStringWithShift(SText.c_str(),ScrollTextTime);
 printStringWithShift("           ",ScrollTextTime);  
-sendCmdAll(CMD_SHUTDOWN,0); await = false;} else {HTMLAnswer("MatrixIsOff");} // Display off
+sendCmdAll(CMD_SHUTDOWN,0); await = false;} else {HTMLAnswer("MatrixIsOff");}
 } else {PleaseWait();}}
 
-/********************************************************************************************************************************************************/
 
 void DoublePointFlash() {
 if (!await){      
 DoublePointStatus = 2; // Make the Doublepoint of the clock flash
-// Status Doublepoint
 if (littleFSInit) {
 SetupSave("status_doublepoint.txt", String(DoublePointStatus));}
 HTMLAnswer("DoublePointFlash");
 if (SerialMonitor) {Serial.println(F("Dvojtecka hodin blika."));}
 } else {PleaseWait();}}
 
-/********************************************************************************************************************************************************/
 
 void DoublePointOn() {
 if (!await){  
@@ -324,7 +293,6 @@ if (SerialMonitor) {Serial.println(F("Dvojtecka hodin je pernamentne zapnuta"));
 } else {PleaseWait();}}
 
 
-/********************************************************************************************************************************************************/
 
 void DoublePointOff() {
 if (!await){  
@@ -335,28 +303,21 @@ HTMLAnswer("DoublePointOff");
 if (SerialMonitor) {Serial.println(F("Dvojtecka hodin je pernamentne vypnuta"));}
 } else {PleaseWait();}}
 
-/********************************************************************************************************************************************************/
 
-// Set the brightness Levels (BrightnessLevel) of the LEDs of the Max7219 via the Web Server
 void BrightnessLevel1() {SetBrightnessLevel("L1", 1);}
 
-/********************************************************************************************************************************************************/
 
 void BrightnessLevel2() {SetBrightnessLevel("L2", 2);}
 
-/********************************************************************************************************************************************************/
 
 void BrightnessLevel3() {SetBrightnessLevel("L3", 3);}
 
-/********************************************************************************************************************************************************/
 
 void BrightnessLevel4() {SetBrightnessLevel("L4", 4);}
 
-/********************************************************************************************************************************************************/
 
 void BrightnessLevel5() {SetBrightnessLevel("L5", 5);}
 
-/********************************************************************************************************************************************************/
 
 void SetBrightnessLevel(String BLText, int BLInt) {
 if (!await){
@@ -368,38 +329,30 @@ HTMLAnswer("BrightnessLevel"+String(BLInt));
 if (SerialMonitor) {Serial.println("Uroven jasu "+String(BLInt)+" enabled");}
 } else {PleaseWait();}}
 
-/********************************************************************************************************************************************************/
 
-// Adjust the Speed of the Scrolling Text
 void ScrollTextTimeLevel1() {
 SetScrollTimeAndLevel(55,1);}
 
-/********************************************************************************************************************************************************/
 
 void ScrollTextTimeLevel2() { 
 SetScrollTimeAndLevel(50,2); }
 
-/********************************************************************************************************************************************************/
 
 void ScrollTextTimeLevel3() { 
 SetScrollTimeAndLevel(45,3);}
 
-/********************************************************************************************************************************************************/
 
 void ScrollTextTimeLevel4() {
 SetScrollTimeAndLevel(40,4);}
 
-/********************************************************************************************************************************************************/
 
 void ScrollTextTimeLevel5() {  
 SetScrollTimeAndLevel(35,5);}
 
-/********************************************************************************************************************************************************/
 
 void ScrollTextTimeLevel6() { 
 SetScrollTimeAndLevel(30,6);}
 
-/********************************************************************************************************************************************************/
 
 void SetScrollTimeAndLevel(int STTime, int STLevel){
 if (!await) {
@@ -416,7 +369,6 @@ printStringWithShift("        +++  Toto je test rychlosti posouvani textu  +++  
 ClockScrollIn();} // Scroll the Time in the Display 
 await = false;} else {PleaseWait();}}
 
-/********************************************************************************************************************************************************/
 
 void WeatherFunctionsOn() {
 if (!await) {  
@@ -433,7 +385,6 @@ HTMLAnswer("WeatherFunctionsON2");
 if (SerialMonitor) {Serial.println(F("OpenWeatherMap - Udaje o pocasi jsou vypnute"));}}   
 } else {PleaseWait();}}
 
-/********************************************************************************************************************************************************/
 
 void WeatherFunctionsOff() {
 if (!await) {   
@@ -445,7 +396,6 @@ HTMLAnswer("WeatherFunctionsOFF");
 if (SerialMonitor) {Serial.println(F("OpenWeatherMap - Udaje o pocasi jsou vypnute"));}
 } else {PleaseWait();}}
 
-/********************************************************************************************************************************************************/
 
 void EnhancedFunctionsOn() {
 if (!await) {   
@@ -458,7 +408,6 @@ HTMLAnswer("EnhancedFunctionsON2");}
 if (SerialMonitor) {Serial.println(F("Doplnkove funkce jsou zapnuty - (Datum, Narozeniny)"));} 
 } else {PleaseWait();}}
 
-/********************************************************************************************************************************************************/
 
 void EnhancedFunctionsOff() {
 if (!await) {   
@@ -469,7 +418,6 @@ HTMLAnswer("EnhancedFunctionsOFF");
 if (SerialMonitor) {Serial.println(F("Doplnkove funkce jsou vypnuty - (Datum, Narozeniny)"));}
 } else {PleaseWait();}}
 
-/********************************************************************************************************************************************************/
 
 void GetAdjustments() {
 String OWMAPI = F("");
@@ -477,7 +425,6 @@ String OWMCID = F("");
 String CheckIP = F(""); 
 String HTMLString = F("");
 if (!await) { 
-// Check IP-Address
 if (cip.length() > 15 || cip.length() < 7) {CheckIP = F("n/a");} else {CheckIP = cip;} // Check IP-Adresse
 if (AccessOpenWeatherMap){OWMAPI = weatherKey; OWMCID = cityID;} else {OWMAPI = F("n/a");OWMCID = F("n/a");}
 HTMLString = F("<!DOCTYPE html><html lang='en-GB'>");
@@ -514,12 +461,11 @@ HTMLString += F("<a><br /></a>");
 HTMLString += F("<a><br /></a>");
 HTMLString += F("</body>");
 HTMLString += F("</html>");
-SendHTMLString(HTMLString); // Send HTMLString
+SendHTMLString(HTMLString);
 HTMLString = F("");
 if (SerialMonitor) {Serial.println(F("Vyvola se nastaveni z pristupoveho bodu (Captivni portal)."));}}
 else {PleaseWait();}}
 
-/********************************************************************************************************************************************************/
 
 String CreateButton(String BMark, String BHRef, String Blevel, String Bwidth, String BRmargin, String Bdisable) {
 String HTMLString = F("");
@@ -548,7 +494,6 @@ String selectionClass = selected ? " selected" : "";
 HTMLString = "<a href=\"/"+BHRef+"\"><button class=\"button"+selectionClass+"\" style=\"margin-right: "+BRmargin+"px; height: 26px; width: "+Bwidth+"px;\" "+Bdisable+">"+BMark+Blevel+"</button></a>";
 return HTMLString;}
 
-/********************************************************************************************************************************************************/
 
 void ResetClockSettings() {
 if (!await) {   
@@ -574,20 +519,17 @@ HTMLString = F("<!DOCTYPE html> <html lang='en-GB'>\
      <a href =\"/\"><button class=\"button\" style=\"margin-left: 80px;height: 48px; width: 110px; font-size: 22px;\">Ne</button></a>\
   </body>\
     </html>");  
-SendHTMLString(HTMLString); // Send HTMLString
+SendHTMLString(HTMLString);
 HTMLString = F("");
 } else {PleaseWait();}}
 
-/********************************************************************************************************************************************************/
 
 void ResetClockYes() { 
-/*Weiterleiter - <meta http-equiv=\"refresh\" content=\"3\" URL=\"http://www.google.de\">\     <meta http-equiv=\"refresh\" content=\"3\"; URL=\"http://"+ip1+"\">\*/
 if (!await) { 
 HTMLAnswer("ResetClockYes");
 ResetNow = true; // Reset - Default Settings 
 } else {PleaseWait();}}
 
-/********************************************************************************************************************************************************/
 
 void RebootClock()
 {
@@ -596,7 +538,6 @@ HTMLAnswer("RebootClock");
 RebootNow = true;
 } else {PleaseWait();}}
 
-/********************************************************************************************************************************************************/
 
 void SiteNotFound(){
 String HTMLString = F("");
@@ -617,23 +558,20 @@ HTMLString = F("<!DOCTYPE html> <html lang='en-GB'>\
     <a href =\"/\"><button class=\"button\" style=\"margin-left: 10px;height: 48px; width: 180px;font-size: 16px;\">zpět na domovskou stránku</button></a>\
   </body>\
     </html>"); 
-SendHTMLString(HTMLString); // Send HTMLString
+SendHTMLString(HTMLString);
 HTMLString = F("");}
 
-/********************************************************************************************************************************************************/
 
 void ChangeDisplayAutoOnOff() {
 String HTMLString;
 bool MDTime;
 if (!await) {
 if (server.method() == HTTP_POST) {
-    // Einstellungen speichern
-    DisplayOnTime = server.arg("DOnT"); // Display On-Time
-    DisplayOffTime = server.arg("DOffT"); // Display Off-Time
+    DisplayOnTime = server.arg("DOnT");
+    DisplayOffTime = server.arg("DOffT");
     DisplayOnTime.trim();
     DisplayOffTime.trim();
 
-    // Check the plausibility of the information for Matrix Display Automatic On/Off
     if (DisplayOnTime != "") {
     MDTime = false;
     if (DisplayOnTime.length() != 5) {
@@ -686,10 +624,9 @@ if (server.method() == HTTP_POST) {
     if (i ==  CheckMDMinOffInt) {MDTime = true; break;}} 
     if (!MDTime) {DisplayOffTime = F("!");}}}}}
 
-    FDOnTime =  DisplayOnTime; // for Display only
-    FDOffTime = DisplayOffTime; // for Display only
+    FDOnTime =  DisplayOnTime;
+    FDOffTime = DisplayOffTime;
 
-    // If Input Error
     if (DisplayOnTime == "!" || DisplayOffTime == "!" || DisplayOnTime == DisplayOffTime) {
     if (DisplayOnTime == "!") {DisplayOnTime = F("");} 
     if (DisplayOffTime == "!") {DisplayOffTime = F("");}  
@@ -720,7 +657,7 @@ HTMLString += F("</style>");
     HTMLString += F("</main>");
     HTMLString += F("</body>");
     HTMLString += F("</html>");
-    SendHTMLString(HTMLString); // Send HTMLString
+    SendHTMLString(HTMLString);
     } else {
     if (littleFSInit){
     HTMLString = F("<!doctype html><html lang='en-GB'>");
@@ -750,20 +687,16 @@ HTMLString += F("</style>");
     HTMLString += F("</main>");
     HTMLString += F("</body>");
     HTMLString += F("</html>");   
-    SendHTMLString(HTMLString); // Send HTMLString
-    // *** Save entries in the file system ***
-    // Matrix Display ON time
+    SendHTMLString(HTMLString);
     if (DisplayOnTime != ""){
     SetupSave("display-on-time.txt", DisplayOnTime);} else {
     if (LittleFS.exists("/display-on-time.txt")){LittleFS.remove("/display-on-time.txt");}}
-    // Matrix Display OFF time
     if (DisplayOffTime != ""){
     SetupSave("display-off-time.txt", DisplayOffTime);} else {
     if (LittleFS.exists("/display-off-time.txt")){LittleFS.remove("/display-off-time.txt");}}
     SetupSave("display-change-time.txt", "True"); // Display On/Off Daten wurden geändert
     MyWaitLoop(500); // 0,5 sek. wait 
     if (SerialMonitor) {Serial.println(F("Zobrazeni automaticky ON/OFF Data ulozena... "));} 
-    // Trigger reboot when back to homepage
     RebootNow = true;
     }
      else
@@ -796,16 +729,14 @@ HTMLString += F("</style>");
     HTMLString += F("</main>");
     HTMLString += F("</body>");
     HTMLString += F("</html>"); 
-    SendHTMLString(HTMLString); // Send HTMLString
-    // Restart trigger
-    if (!Display) {sendCmdAll(CMD_SHUTDOWN, 1);} // Switch on Display when off
+    SendHTMLString(HTMLString);
+    if (!Display) {sendCmdAll(CMD_SHUTDOWN, 1);}
     printStringWithShift("        +++       Hodiny se restartují      +++           ",ScrollTextTime);
     ESP.restart();  
     } 
-    SendHTMLString(HTMLString); // Send HTMLString 
+    SendHTMLString(HTMLString);
     } // Ende Inputerror
   } else {  
-    // Settings
     HTMLString =  F("<!doctype html><html lang='en-GB'>");
     HTMLString += F("<head><meta charset='utf-8'>");
     HTMLString += F("<meta name='viewport' content='width=device-width, initial-scale=1'>");
@@ -829,10 +760,8 @@ HTMLString += F("</style>");
     HTMLString += F("<form action='/cdof' method='post'>");
     HTMLString += F("<h1>LED hodiny</h1>");
     HTMLString += F("<h5>(Automatické zapínání LED displeje)</h5>");
-    // ******************************************* Parameter ************************************************************************************************************************************
     HTMLString += "<div class='form-floating'><br/><label>Displej zapnut v čase (Např: 07:00)   -Volitelné*-</label><input type='text' maxlength='5' class='form-control' name='DOnT' id='DOnT' value='"+FDOnTime+"'></div>";
     HTMLString += "<div class='form-floating'><br/><label>Displej vypnut v čase (Např: 23:30)   -Volitelné*-</label><input type='text' maxlength='5' class='form-control' name='DOffT' id='DOffT' value='"+FDOffTime+"'></div>";
-    // ******************************************* Parameter ************************************************************************************************************************************
     HTMLString += F("<h6>*) - Prázdný formulář deaktivuje funkci</h6>");
     HTMLString += F("<div class='form-actions'>");
     HTMLString += F("<button type='submit'>Uložit</button>");
@@ -844,7 +773,6 @@ HTMLString += F("</style>");
     HTMLString += F("</html>");  
     SendHTMLString(HTMLString);}} else {PleaseWait();}}  // Send HTMLString or wait
 
-// ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 void DisplayCheck() {
 if (!await) {
@@ -853,19 +781,17 @@ char  MDC   = '9' + 2; // Full Display ON
 String MDCShow = "      "+String(MDC)+String(MDC)+String(MDC)+String(MDC);
 HTMLAnswer("DisplayCheck");
 printStringWithShift3(MDCShow.c_str(),ScrollTextTime);
-HandleOTAandWebServer();  // OTA and Web Server query
+HandleOTAandWebServer();
 MyWaitLoop(8000); // Short wait (8 seconds)
-HandleOTAandWebServer();  // OTA and Web Server query
+HandleOTAandWebServer();
 printStringWithShift3("      ",ScrollTextTime);
-HandleOTAandWebServer();  // OTA and Web Server query
+HandleOTAandWebServer();
 ClockScrollIn(); // Scroll the time in the Display 
 await = false; 
 } else {HTMLAnswer("NoDisplayCheck");}}
 
-// ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 void PleaseWait() {
-// Please wait, show page
 String HTMLString;
 HTMLString = F("<!DOCTYPE html><html lang='en-GB'>");
 HTMLString += F("<head>");
@@ -892,7 +818,6 @@ HTMLString += F("</html>");
 server.send(200, "text/html", HTMLString); 
 Serial.println(F("Čekejte prosím ..."));}
 
-// ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 String HTTPCodeText(int httpcode) {
 String TempHTTPCodeText = F("k.A.");  
@@ -981,5 +906,3 @@ if (httpcode == 511) {TempHTTPCodeText = F("Network Authentication Required");}
 if (httpcode == 598) {TempHTTPCodeText = F("Network read timeout error");}
 if (httpcode == 599) {TempHTTPCodeText = F("Network connect timeout error");}
 return String(httpcode) + " - " + TempHTTPCodeText;}
-
-// ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
