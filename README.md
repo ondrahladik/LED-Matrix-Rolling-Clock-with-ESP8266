@@ -6,17 +6,17 @@ LED-Matrix-Rolling-Clock with ESP8266 (WEMOS D1 mini)
 
 # Pinout
 
-ESP8266 ----- Max7219   
-
-- VCC  ---------- VCC    
-- GND ---------- GND    
-- D6    ----------- CLK    
-- D7    ----------- CS     
-- D8    ----------- DIN    
+| ESP8266 | Max7219 |
+| ------- | ------- |
+| VCC     | VCC     |
+| GND     | GND     |
+| D6      | CLK     |
+| D7      | CS      |
+| D8      | DIN     |
 
 - VCC = 5V
 
-- D3 = Hardware Button to GND (Optional but recommended)
+- D3 = Hardware Button to GND (optional)
 
 # Installation
 
