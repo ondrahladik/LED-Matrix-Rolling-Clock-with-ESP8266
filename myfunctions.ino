@@ -86,6 +86,16 @@ printStringWithShift3("      ",ScrollTextTime+5);
 sendCmdAll(CMD_SHUTDOWN,0);}} // Matrix switch off
 
 
+void ApplyBrightness() {
+  int intensity = 0;
+  if (Brightness == "L2") {intensity = 1;}
+  else if (Brightness == "L3") {intensity = 2;}
+  else if (Brightness == "L4") {intensity = 3;}
+  else if (Brightness == "L5") {intensity = 4;}
+  sendCmdAll(CMD_INTENSITY, intensity);
+}
+
+
 void LoadMatrixAdjustments(){
 // *** Load settings .... ***
 swait = true; // during Load no Website Handle - on
@@ -135,13 +145,12 @@ if (SerialMonitor) {Serial.println(F("Nacist nastaveni hodin ..."));}
 
   CheckLEDMatrixDisplayOnOff();
 
-  if (LittleFS.exists("/matrix_brightness.txt")){
+  if (LittleFS.exists("/matrix_brightness.txt")) {
   Brightness = SetupLoad("matrix_brightness.txt");
-  if (Brightness == "" || Brightness == "L1") {Brightness = F("L1"); sendCmdAll(CMD_INTENSITY, 0);} // if the File is empty or error --> Level 1
-  if (Brightness == "L2") {sendCmdAll(CMD_INTENSITY, 1);} // Level 2
-  if (Brightness == "L3") {sendCmdAll(CMD_INTENSITY, 2);} // Level 3
-  if (Brightness == "L4") {sendCmdAll(CMD_INTENSITY, 3);} // Level 4
-  if (Brightness == "L5") {sendCmdAll(CMD_INTENSITY, 4);}} else {Brightness = F("L1"); sendCmdAll(CMD_INTENSITY, 0);} // Level 5 - Level 1
+  } else {Brightness = F("L1");}
+  if (Brightness != "L2" && Brightness != "L3" && Brightness != "L4" && Brightness != "L5") {
+  Brightness = F("L1");}
+  ApplyBrightness();
   if (LittleFS.exists("/status_doublepoint.txt")){
   String DPS = SetupLoad("status_doublepoint.txt");
   if (DPS == "" || DPS == "1") {DoublePointStatus = 1;} // if the File is empty or error
@@ -169,7 +178,7 @@ if (SerialMonitor) {Serial.println(F("Nacist nastaveni hodin ..."));}
     ssid = F("");
     password = F(""); 
     Brightness = F("L1");
-    sendCmdAll(CMD_INTENSITY, 0);
+    ApplyBrightness();
     DoublePointStatus = 1;
     ScrollTextTime = 40;
     DisplayOnTime = F("6:30");
@@ -315,7 +324,7 @@ else
     if (ClockWiFiConnectFail == false){  
     getTimeLocal(); // get current time
     sendCmdAll(CMD_SHUTDOWN, 1); // Display turn on
-    sendCmdAll(CMD_INTENSITY, 0); // LED Matrix brightness --> 0= Minimum
+    ApplyBrightness();
     if (SerialMonitor) {Serial.println("Matrix se zapina tlacitkem na "+ FormatedDateTimeEN(false));}} else
     {
     sendCmdAll(CMD_SHUTDOWN, 1); // only Display on

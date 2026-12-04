@@ -159,7 +159,7 @@ void setup() {
   // Initialize Matrix
   initMAX7219();
   sendCmdAll(CMD_SHUTDOWN, 1);
-  sendCmdAll(CMD_INTENSITY, 0); // LED Matrix brightness --> 0= Minimum
+  ApplyBrightness();
   MyWaitLoop(1000);
 
   // Format Little-Filesystem
