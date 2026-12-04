@@ -4,7 +4,6 @@
  ** Version: 9.8.5 (English-UK) - without Holidays                                        ** 
  ** Board:   LOLIN (WEMOS) D1 R2 und mini                                                 **  
  ** Sensor:  DHT11 or DHT22                                                               **
- ** Buzzer:  Passiv Piezo Buzzer KY-006                                                   **
  ** LED:     3mm Yellow                                                                   **  
  ** Website: https://github.com/ammerscm68/LED-Matrix-Rolling-Clock-with-ESP8266          **  
  ** Lizenz:  Creative Commons Zero v1.0 Universal                                         **
@@ -26,7 +25,6 @@ String LMCVersion = "9.8.5 cs";
 #include <string.h>
 #include "LedControl.h"                     // Install via library
 #include <DHTesp.h>                         // DHT-11 / DHT-22 Temperature Sensor - Install via library
-#include <pitches.h>                        // for passiv Buzzer
 
 ESP8266WebServer server(80); // Webserver on Port 80     border-radius: 50\%
 
@@ -83,7 +81,6 @@ bool FormatFileSystem = false; // true = Deletes all stored Files in the Filesys
 
 // #############################################################################################################################################
 const int PushButtonPin = D3; // Hardware-PushButton-Pin (D3 = GPIO 0)
-const int buzzerPin = D2; // passiv Buzzer Init (D2 = GPIO 4) || for ESP8266 Microcontroller (D4 dont work with ESP8266 Microcontroller)
 const int HWLEDPin = D5; // LED Pin for to High Humidty Warning (D5 = GPIO 14)
 // #############################################################################################################################################
 
@@ -204,10 +201,6 @@ bool await = false;
 bool swait = false;
 bool littleFSInit = true;
 
-// Buzzer
-bool IsBuzzer = false;
-String StartSound = "";
-String HourSound = "";
 
 String GT =  ""; // Greetings
 String GT1 = ""; // Greetings
@@ -293,11 +286,6 @@ void setup() {
 
    LoadMatrixAdjustments(); // Load LED Matrix Clock settings....
 
-    // Init passiv Piezo Buzzer
-    if (IsBuzzer) {
-    pinMode(buzzerPin, OUTPUT); // (default: buzzerPin = D2)
-    noTone(buzzerPin);} // no Sound
-     
   // Initialize Matrix
   initMAX7219();
   sendCmdAll(CMD_SHUTDOWN, 1);
@@ -508,13 +496,6 @@ void setup() {
   server.on("/potmdevice2", TMPushoverDevice2);
   server.on("/potmdevice3", TMPushoverDevice3);}
 
-  // Buzzer Sound config
-  if (IsBuzzer) { 
-  server.on("/sspbson", StartSoundOn);
-  server.on("/sspbsoff", StartSoundOff);
-  server.on("/hspbson", HourSoundOn);
-  server.on("/hspbsoff", HourSoundOff);}
-
   // Clear settings - Reset
   server.on("/reset", ResetClockSettings); 
   server.on("/goreset", ResetClockYes); 
@@ -540,10 +521,6 @@ void setup() {
   printStringWithShift(SText.c_str(),ScrollTextTime);
   sendCmdAll(CMD_SHUTDOWN,0); // Display off
   if (SerialMonitor) {Serial.println("Matrix vypnuty v "+ String(h) + ":" + String(m));}}}
-
-  if (!IsBuzzer) {
-  if (SerialMonitor) {Serial.println(F("Buzzer neni aktivni"));}} else {
-  if (SerialMonitor) {Serial.println(F("Buzzer je aktivni"));}}
 
   DateString = ExpandedDateEN(); // Calculate Date and Calendar Week
 
@@ -667,11 +644,6 @@ if (ssid == "") {getTimeLocal(); server.handleClient();} else {
 
 if (!await) {
 // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++    
-/*if (String(s) == "5" || String(s) == "15"  || String(s) == "30" || String(s) == "45") {
-await = true;
-beep(NOTE_F4, 800); // Beep Test
-MyWaitLoop(1000); // short wait 
-await = false;} // */
 // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /*if (String(s) == "5" || String(s) == "15"  || String(s) == "30" || String(s) == "45") { // FONT Test
 await = true; 
@@ -708,7 +680,6 @@ MyWaitLoop(100);
 if (InHumidityStatus != "MIN" && InHumidityStatus != "MAX") { 
 digitalWrite(HWLEDPin, LOW);} else {
 if (IsPushover) {PushOverAlert(InHumidityStatus);}}} else {digitalWrite(HWLEDPin, LOW);}
-if (IsBuzzer && StartSound == "On") {StartBuzzerBeep();} // Sound at startup     
 ClockScrollIn(); // Scroll the time in the Display 
 await = false;} // Start of the clock - End
 
@@ -733,7 +704,6 @@ await = false;} // Start of the clock - End
   if  (String(h)+":"+String(m)+":"+String(s) == DisplayOffTime+":8") {     
   await = true;
   Display = false; 
-  if (IsBuzzer && (StartSound == "On" || HourSound == "On")) {beep(NOTE_F4, 800); MyWaitLoop(1000);} // Matrix switch off Beep  
   if (WatchOwner1FirstName != "") { 
   SText = Politeness(true);} else {SText = Politeness(false);}
   printStringWithShift(SText.c_str(),ScrollTextTime);
@@ -753,7 +723,6 @@ await = false;} // Start of the clock - End
   getAnimClock(false);} // Show / Calculate Time   
   printStringWithShift("           ",1);  
   sendCmdAll(CMD_SHUTDOWN,1); // Matrix turn on
-  if (IsBuzzer && (StartSound == "On" || HourSound == "On")) {beep(NOTE_F4, 800);} // Matrix turn on Beep
   MyWaitLoop(1500); // short wait
   if (WatchOwner1FirstName != "") { 
   SText = Politeness(true);} else {SText = Politeness(false);}
@@ -766,13 +735,6 @@ await = false;} // Start of the clock - End
 
   // ******************** Begin actual Program *******************************
   if (Display) {
-  // Sound at full Hour when activated 
-  if (IsBuzzer) {  
-  if (String(m) == "59" && String(s) == "59" && HourSound == "On") {
-  await = true;  
-  HourBuzzerBeep(); // full Hour Beep
-  await = false;}} 
-
   if (GoMatrixAction()) { // No more Actions 10 minutes before the Matrix switches off automatically!
                           // (for Safe switching off of the Matrix - No possible overlap with an Action)
   // Evaluation of the Humidity on the Hour if the Sensor is installed

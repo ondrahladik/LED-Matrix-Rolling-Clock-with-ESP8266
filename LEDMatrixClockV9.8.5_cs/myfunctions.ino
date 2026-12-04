@@ -236,16 +236,6 @@ if (SerialMonitor) {Serial.println(F("Nacist nastaveni hodin ..."));}
   } else {InHumOffset = F("0");
           InHumOffsetInt = 0;}  // Humidity
 
-  // Is a passive buzzer activated ?
-  if (LittleFS.exists("/buzzer-install.txt")){
-  if (SetupLoad("buzzer-install.txt") == "True") {IsBuzzer = true;} else {IsBuzzer = false;}}
-  // Status Buzzermodi
-  if (IsBuzzer) {
-  if (LittleFS.exists("/status_startsound.txt")){
-  StartSound = SetupLoad("status_startsound.txt");} else {StartSound = F("Off");}
-  if (LittleFS.exists("/status_hoursound.txt")){
-  HourSound = SetupLoad("status_hoursound.txt");} else {HourSound = F("Off");}}
-
   // Check the plausibility of the information for Matrix Display Automatic On/Off
   CheckLEDMatrixDisplayOnOff();
 
@@ -298,8 +288,6 @@ if (SerialMonitor) {Serial.println(F("Nacist nastaveni hodin ..."));}
     newsKey = F(""); // API-Key von NewsAPI - https://newsapi.org
     InTempOffsetInt = -1; // Temperature Offset
     InHumOffsetInt = -1; // Humidity  Offset
-    StartSound = F("Off"); // no Buzzer Sound
-    HourSound = F("Off"); // no Buzzer Sound
     }
  swait = false;} // during Load no Website Handle - off
 
@@ -394,11 +382,6 @@ void SaveMatrixAdjustments(){
   if (DisplayOffTime != ""){
   SetupSave("display-off-time.txt", DisplayOffTime);} else {
   if (LittleFS.exists("/display-off-time.txt")){LittleFS.remove("/display-off-time.txt");}}
-  // Is a passive Buzzer activated ?
-  if (IsBuzzer){
-  SetupSave("buzzer-install.txt", "True");} else {
-  if (LittleFS.exists("/buzzer-install.txt")){LittleFS.remove("/buzzer-install.txt");}}
-
   // *** Save Pushover Data ***
   // Pushover SecureAppToken
   if (SecureAppToken == "") {
@@ -492,7 +475,6 @@ else
     getTimeLocal(); // get current time
     sendCmdAll(CMD_SHUTDOWN, 1); // Display turn on
     sendCmdAll(CMD_INTENSITY, 0); // LED Matrix brightness --> 0= Minimum
-    // ShortBuzzerBeep();
     if (SerialMonitor) {Serial.println("Matrix se zapina tlacitkem na "+ FormatedDateTimeEN(false));}} else
     {
     sendCmdAll(CMD_SHUTDOWN, 1); // only Display on

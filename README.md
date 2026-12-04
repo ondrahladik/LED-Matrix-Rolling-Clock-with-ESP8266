@@ -14,7 +14,6 @@ ESP8266 ----- Max7219 <br>
   VCC = 5V <br>
   
   D1 = DHT11 / DHT22 - Sensor (Optional)<br>
-  D2 = Passive Buzzer KY-006 (Optional)<br>
   D3 = Hardware Button to GND (Optional but recommended)<br>
   D5 = LED to GND - for Humity Warning (Optional) <br> 
 <br>

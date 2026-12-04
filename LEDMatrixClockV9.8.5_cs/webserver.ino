@@ -12,7 +12,6 @@ server.sendContent(RootHTMLString_5());  // 5. Part
 server.sendContent(RootHTMLString_6());  // 6. Part
 server.sendContent(RootHTMLString_7());  // 7. Part
 server.sendContent(RootHTMLString_8());  // 8. Part
-if (IsBuzzer) {server.sendContent(RootHTMLString_9());} // 9. Part only for passive piezo Buzzer
 server.sendContent(RootHTMLString_10()); // 10. Part
 server.sendContent(RootHTMLString_11()); // 11. Part
 server.client().flush();
@@ -309,32 +308,6 @@ return HTMLString;}
 
 /********************************************************************************************************************************************************/  
 
-String RootHTMLString_9() { // Settings for passive piezo Buzzer
-String HTMLString = F("");
-String BSS = F("");
-String BHS = F("");
-// Startsound ON / OFF
-  if (StartSound == "On") { 
-  BSS =  CreateButton("Startsound ZAP",true,"sspbson","","140","10",""); 
-  BSS += CreateButton("Startsound VYP",false,"sspbsoff","","140","10","");} else {
-  BSS =  CreateButton("Startsound ZAP",false,"sspbson","","140","10",""); 
-  BSS += CreateButton("Startsound VYP",true,"sspbsoff","","140","10","");} 
-  // Hoursound ON / OFF
-  if (HourSound == "On") {
-  BHS =  CreateButton("Hoursound ZAP",true,"hspbson","","140","10","");
-  BHS += CreateButton("Hoursound VYP",false,"hspbsoff","","140","10","");} else {
-  BHS =  CreateButton("Hoursound ZAP",false,"hspbson","","140","10","");
-  BHS += CreateButton("Hoursound VYP",true,"hspbsoff","","140","10","");} 
-
-// 9. Part of the HTML string   
-HTMLString = F("<h2>Nastavení zvuku:</h2>");
-HTMLString += ""+BSS+BHS+"";
-HTMLString += F("<p></p>"); 
-HTMLString += F("<hr style=\"border-top: 3px solid #095484;margin-left: 0px;width: auto;\">");
-return HTMLString;}
-
-/********************************************************************************************************************************************************/  
-
 String RootHTMLString_10() { // Settings from Captiv Portal
 String HTMLString = F("");
 // 10. Part of the HTML string  
@@ -409,14 +382,6 @@ if (WebFunction == "NewsAPIFunctionOFF")   {HTMLAnswerString = F("NewsAPI - Aktu
 if (WebFunction == "EnhancedFunctionsON1") {HTMLAnswerString = F("Doplňkové funkce byly aktivovány<br />(Datum, Narozeniny)");}
 if (WebFunction == "EnhancedFunctionsON2") {HTMLAnswerString = F("Doplňkové funkce jsou již zapnuté<br />(Datum, Narozeniny)");}
 if (WebFunction == "EnhancedFunctionsOFF") {HTMLAnswerString = F("Doplňkové funkce jsou již vypnuté<br />(Datum, Narozeniny)");}
-if (WebFunction == "StartSoundOnM") {HTMLAnswerString = F("Zvuk při spuštění hodin byl ZAPNUTÝ.");}
-if (WebFunction == "StartSoundOnMIs") {HTMLAnswerString = F("Zvuk při spuštění hodin je již zapnutý.");}
-if (WebFunction == "StartSoundOffM") {HTMLAnswerString = F("Zvuk při spuštění hodin je již vypnutý.");}
-if (WebFunction == "StartSoundOffMIs") {HTMLAnswerString = F("Zvuk při spuštění hodin je již vypnutý.");}
-if (WebFunction == "HourSoundOnM") {HTMLAnswerString = F("Zvuk hodin byl zapnut.");}
-if (WebFunction == "HourSoundOnMIs") {HTMLAnswerString = F("Zvuk hodin je již zapnutý.");}
-if (WebFunction == "HourSoundOffM") {HTMLAnswerString = F("Zvuk hodin byl vypnut.");}
-if (WebFunction == "HourSoundOffMIs") {HTMLAnswerString = F("Zvuk hodin je již vypnutý.");}
 if (WebFunction == "DisplayCheck") {HTMLAnswerString = F("Probíhá test LED displeje. Čekejte prosím...");}
 if (WebFunction == "NoDisplayCheck") {HTMLAnswerString = F("********* Test displeje momentálně není možný. *********<br />Počkejte, až se znovu zobrazí čas.");}
 if (WebFunction == "ResetClockYes") {HTMLAnswerString = F("Když se vrátíte na domovskou stránku,<br />spustí se přístupový bod (Captivní portál).<br />a Nastavení jsou nastavena na výchozí.");}
@@ -803,10 +768,6 @@ HTMLString += "<h2>Pushover-Devicename3:  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&n
 HTMLString += "<h2>Pushover-Devicename3:  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;n/a</h2>";}  
 HTMLString += "<h2>Pushover-Messagesound:  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"+PushoverMessageSound+"</h2>";
 HTMLString += F("<a><br /></a>");}
-if (IsBuzzer) {
-HTMLString += F("<h2>Nainstalovaný pasivní bzučák</h2>");} else {
-HTMLString += F("<h2>Pasivní bzučák není nainstalován nebo je zakázán</h2>");}
-HTMLString += F("<a><br /></a>");
 if (IsPushover) {
 HTMLString += F("<h2><br /></h2>");
 HTMLString += F("<hr style=\"border-top: 3px solid #095484;margin-left: 0px;width: auto;\">");
@@ -1213,57 +1174,6 @@ String HTMLString = F("");
     SendHTMLString(HTMLString); // Send HTMLString
     CheckInHumidity(); // Indoor Humidity measurement
  HTMLString = F("");}
-
-// ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-void StartSoundOn() {
-if (StartSound != "On") { 
-if (!await) {  
-await = true;
-StartBuzzerBeep();    
-if (littleFSInit) {
-StartSound = F("On");   
-SetupSave("status_startsound.txt", StartSound);} else {StartSound = F("Off");}
-HTMLAnswer("StartSoundOnM");
-if (SerialMonitor) {Serial.println(F("Buzzer Startsound je zapnuty"));}
-await = false;} else {PleaseWait();}} else {HTMLAnswer("StartSoundOnMIs");}}
-
-// ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-void StartSoundOff() {
-if (StartSound != "Off") {  
-StartSound = F("Off");     
-if (littleFSInit) {  
-SetupSave("status_startsound.txt", StartSound);} 
-HTMLAnswer("StartSoundOffM");
-if (SerialMonitor) {Serial.println(F("Buzzer Startsound je vypnuty"));}
-} else {HTMLAnswer("StartSoundOffMIs");}}
-
-// ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-void HourSoundOn() {
-if (HourSound != "On") { 
-if (!await) {  
-await = true;
-HourBuzzerBeep();   
-if (littleFSInit) {
-HourSound = F("On");   
-SetupSave("status_hoursound.txt", HourSound);} else {HourSound = F("Off");}
-HTMLAnswer("HourSoundOnM");
-await = false;
-if (SerialMonitor) {Serial.println(F("Buzzer Startsound je zapnutý"));}} else {PleaseWait();}
-} else {HTMLAnswer("HourSoundOnMIs");}}
-
-// ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-void HourSoundOff() {
-if (HourSound != "Off") {
-HourSound = F("Off");  
-if (littleFSInit) {
-SetupSave("status_hoursound.txt", HourSound);} 
-HTMLAnswer("HourSoundOffM");
-if (SerialMonitor) {Serial.println(F("Buzzer Startsound je vypnutý"));}
-} else {HTMLAnswer("HourSoundOffMIs");}}
 
 // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 

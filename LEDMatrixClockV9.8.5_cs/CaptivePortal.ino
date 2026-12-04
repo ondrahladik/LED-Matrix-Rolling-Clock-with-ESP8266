@@ -45,10 +45,6 @@ if (server.method() == HTTP_POST) {
     
     CheckPushOver(); // Check PushOver Input
 
-    // Buzzer installed ?
-    if (server.arg("IsBuZZer") == "True") 
-    {IsBuzzer = true;} else {IsBuzzer = false;} 
-    
     // Trim Strings
     TempSSID.trim(); password.trim(); weatherKey.trim(); cityID.trim();
     newsKey.trim(); 
@@ -248,11 +244,6 @@ int n = WiFi.scanNetworks(false, false); //WiFi.scanNetworks(async, show_hidden)
     HTMLString += "<div class='form-floating'><br/><label>Pushover - Zařízení 3 (Volitelné)</label><input type='text' maxlength='64' class='form-control' name='podev3' id='podev3' value='"+PushoverDevice3+"'></div>";
     HTMLString += "<div class='form-floating'><br/><label>Pushover - Zvuk zprávy (https://pushover.net/api#sounds)</label><input type='text' maxlength='32' class='form-control' name='poms' id='poms' value='"+PushoverMessageSound+"'></div>";
     HTMLString += F("<br/>");
-    if (IsBuzzer) {
-    HTMLString += F("<div class='form-floating'><br/><label>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Použijte pasivní piezo bzučák&nbsp;");
-    HTMLString += F("(Example: KY-006)</label><input type='checkbox' class='form-control' name='IsBuZZer' id='IsBuZZer' value='True' checked></div>");} else {
-    HTMLString += F("<div class='form-floating'><br/><label>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Použijte pasivní piezo bzučák&nbsp;");
-    HTMLString += F("(Example: KY-006)</label><input type='checkbox' class='form-control' name='IsBuZZer' id='IsBuZZer' value='True'></div>");}
     // ******************************************* Parameter ************************************************************************************************************************************  
     return HTMLString;}  
 
