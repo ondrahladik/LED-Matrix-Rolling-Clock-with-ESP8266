@@ -155,8 +155,8 @@ if (SerialMonitor) {Serial.println(F("Nacist nastaveni hodin ..."));}
   else if (STT == "" || STT == "40") {ScrollTextTime = 40;}
   else if (STT == "45") {ScrollTextTime = 45;}
   else if (STT == "50") {ScrollTextTime = 50;}
-  else if (STT == "55") {ScrollTextTime = 55;}
-  else if (STT == "60") {ScrollTextTime = 55; SetupSave("status_scrolltexttime.txt", "55");}}
+  else if (STT == "55") {ScrollTextTime = 50; SetupSave("status_scrolltexttime.txt", "50");}
+  else if (STT == "60") {ScrollTextTime = 50; SetupSave("status_scrolltexttime.txt", "50");}}
   else {ScrollTextTime = 40;}
   
   if (LittleFS.exists("/status_enhancedfunctions.txt")){

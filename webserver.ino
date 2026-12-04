@@ -126,14 +126,12 @@ String HTMLString = F("");
   HTMLString += CreateButton("Úroveň",""," 3","80","10","disabled");
   HTMLString += CreateButton("Úroveň",""," 4","80","10","disabled");
   HTMLString += CreateButton("Úroveň",""," 5","80","10","disabled");
-  HTMLString += CreateButton("Úroveň",""," 6","80","10","disabled");
   } else { 
   HTMLString += CreateButton("Úroveň","vlt1"," 1","80","10","");
   HTMLString += CreateButton("Úroveň","vlt2"," 2","80","10","");
   HTMLString += CreateButton("Úroveň","vlt3"," 3","80","10","");
   HTMLString += CreateButton("Úroveň","vlt4"," 4","80","10","");
-  HTMLString += CreateButton("Úroveň","vlt5"," 5","80","10","");
-  HTMLString += CreateButton("Úroveň","vlt6"," 6","80","10","");}
+  HTMLString += CreateButton("Úroveň","vlt5"," 5","80","10","");}
   HTMLString += F("<p></p>"); 
   HTMLString += F("<hr style=\"border-top: 3px solid #095484;margin-left: 0px;width: auto;\">");
   return HTMLString;}
@@ -331,27 +329,23 @@ if (SerialMonitor) {Serial.println("Uroven jasu "+String(BLInt)+" enabled");}
 
 
 void ScrollTextTimeLevel1() {
-SetScrollTimeAndLevel(55,1);}
+SetScrollTimeAndLevel(50,1);}
 
 
 void ScrollTextTimeLevel2() { 
-SetScrollTimeAndLevel(50,2); }
+SetScrollTimeAndLevel(45,2); }
 
 
 void ScrollTextTimeLevel3() { 
-SetScrollTimeAndLevel(45,3);}
+SetScrollTimeAndLevel(40,3);}
 
 
 void ScrollTextTimeLevel4() {
-SetScrollTimeAndLevel(40,4);}
+SetScrollTimeAndLevel(35,4);}
 
 
 void ScrollTextTimeLevel5() {  
-SetScrollTimeAndLevel(35,5);}
-
-
-void ScrollTextTimeLevel6() { 
-SetScrollTimeAndLevel(30,6);}
+SetScrollTimeAndLevel(30,5);}
 
 
 void SetScrollTimeAndLevel(int STTime, int STLevel){
@@ -480,12 +474,11 @@ else if (BHRef == "mb5") selected = Brightness == "L5";
 else if (BHRef == "sdflash") selected = DoublePointStatus == 2;
 else if (BHRef == "sdon") selected = DoublePointStatus == 1;
 else if (BHRef == "sdoff") selected = DoublePointStatus == 0;
-else if (BHRef == "vlt1") selected = ScrollTextTime == 55;
-else if (BHRef == "vlt2") selected = ScrollTextTime == 50;
-else if (BHRef == "vlt3") selected = ScrollTextTime == 45;
-else if (BHRef == "vlt4") selected = ScrollTextTime == 40;
-else if (BHRef == "vlt5") selected = ScrollTextTime == 35;
-else if (BHRef == "vlt6") selected = ScrollTextTime == 30;
+else if (BHRef == "vlt1") selected = ScrollTextTime == 50;
+else if (BHRef == "vlt2") selected = ScrollTextTime == 45;
+else if (BHRef == "vlt3") selected = ScrollTextTime == 40;
+else if (BHRef == "vlt4") selected = ScrollTextTime == 35;
+else if (BHRef == "vlt5") selected = ScrollTextTime == 30;
 else if (BHRef == "zfon") selected = EnhancedFunctions;
 else if (BHRef == "zfoff") selected = !EnhancedFunctions;
 else if (BHRef == "owmfon") selected = WeatherFunctions;

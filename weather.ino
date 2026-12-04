@@ -28,10 +28,7 @@ Serial.println(F("Stahovani udajů o pocasi – cekejte prosim ..."));}
     temp = doc["main"]["temp"];
     humidity =  doc["main"]["humidity"];
     int pressure = doc["main"]["pressure"];
-    float tempMin =  doc["main"]["temp_min"];
-    float tempMax =  doc["main"]["temp_max"];
     float windSpeed = doc["wind"]["speed"];
-    int clouds = doc["clouds"]["all"];
     doc.clear();
 
     if (weatherLocation !=  "") {
@@ -64,8 +61,6 @@ Serial.println(F("Stahovani udajů o pocasi – cekejte prosim ..."));}
     WPweatherString += "Vlhkost:  " + String(humidity) + " %    ---    ";
     weatherString += "Tlak:  " + String(pressure) + " hPa    ---    ";
     WPweatherString += "Tlak:  " + String(pressure) + " hPa    ---    ";
-    weatherString += "Pravdepodobnost deste:   " + String(clouds) + " %    ---    ";
-    WPweatherString += "Pravdepodobnost deště:   " + String(clouds) + " %    ---    ";
     weatherString += "Vitr:   " + String(windSpeed*3.6, 0) + " km/h       +++              ";
     WPweatherString += "Vitr:   " + String(windSpeed*3.6, 0) + " km/h +++";
 
@@ -73,11 +68,8 @@ Serial.println(F("Stahovani udajů o pocasi – cekejte prosim ..."));}
     Serial.println("Udaje o pocasi z: "+FormatedDateTimeEN(false));
     Serial.println("Aktualni udaje o pocasi pro " + String(weatherLocation)+":");
     Serial.println("Venkovni teplota: " + String(temp, 0) + " °C");
-    Serial.println("Minimálni teplota: " + String(tempMin, 1) + " °C");
-    Serial.println("Maximálni teplota: " + String(tempMax, 1) + " °C");
     Serial.println("Vlhkost: " + String(humidity) + " %");
     Serial.println("Vlhkost: " + String(pressure) + " hPa");
-    Serial.println("Moznost deste: " + String(clouds) + " %");
     Serial.println("Rychlost vetru: " + String(windSpeed*3.6, 0) + " km/h");
     Serial.println(F(""));} // for DeBug
 

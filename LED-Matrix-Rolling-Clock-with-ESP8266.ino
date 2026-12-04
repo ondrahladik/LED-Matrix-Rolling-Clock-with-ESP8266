@@ -296,7 +296,6 @@ void setup() {
   server.on("/vlt3", ScrollTextTimeLevel3);
   server.on("/vlt4", ScrollTextTimeLevel4);
   server.on("/vlt5", ScrollTextTimeLevel5);
-  server.on("/vlt6", ScrollTextTimeLevel6);
 
   // Activate/deactivate additional Functions
   server.on("/zfon", EnhancedFunctionsOn);
