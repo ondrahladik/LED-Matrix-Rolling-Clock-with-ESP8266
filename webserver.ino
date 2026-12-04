@@ -4,8 +4,8 @@ server.setContentLength(CONTENT_LENGTH_UNKNOWN);
 SendHTMLString("");
 server.sendContent(RootHTMLString_1());
 server.sendContent(RootHTMLString_2());
-server.sendContent(RootHTMLString_3());
 server.sendContent(RootHTMLString_4());
+server.sendContent(RootHTMLString_3());
 server.sendContent(RootHTMLString_5());
 server.sendContent(RootHTMLString_6());
 server.sendContent(RootHTMLString_7());
@@ -46,16 +46,37 @@ HTMLString += F("</style>");
 
 String RootHTMLString_2(){ 
   String HTMLString = F("");
-  HTMLString = F("<h2>Displej: ZAP / VYP / TEST / Úrovně jasu:</h2>");
+  HTMLString = F("<h2>Displej:</h2>");
   if (!Display) { 
   HTMLString += CreateButton("Display ZAP","mon","","110","10","");
-  HTMLString += CreateButton("Display VYP","moff","","110","20","");
-  HTMLString += CreateButton("Display TEST","","","110","20","disabled");} else {
+  HTMLString += CreateButton("Display VYP","moff","","110","20","");} else {
   HTMLString += CreateButton("Display ZAP","mon","","110","10","");
-  HTMLString += CreateButton("Display VYP","moff","","110","20","");
-  HTMLString += CreateButton("Display TEST","mdt","","110","20","");}
+  HTMLString += CreateButton("Display VYP","moff","","110","20","");}
 
-  if (!Display) {  
+  String AutoScheduleStatus;
+  if (DisplayOnTime != "" && DisplayOffTime != "") {
+  AutoScheduleStatus = "Auto ZAP/VYP: " + FDOnTime + " – " + FDOffTime;
+  } else if (DisplayOnTime != "") {
+  AutoScheduleStatus = "Auto ZAP: " + FDOnTime;
+  } else if (DisplayOffTime != "") {
+  AutoScheduleStatus = "Auto VYP: " + FDOffTime;
+  } else {
+  AutoScheduleStatus = F("Auto ZAP/VYP: vypnuto");
+  }
+  if (!Display) {
+  HTMLString += CreateButton("Display TEST","","","110","20","disabled");
+  } else {
+  HTMLString += CreateButton("Display TEST","mdt","","110","20","");
+  }
+  HTMLString += "<a href=\"/cdof\"><button class=\"button schedule-button\">" + AutoScheduleStatus + "</button></a>";
+  HTMLString += F("<p></p>");
+  HTMLString += F("<hr style=\"border-top: 3px solid #095484;margin-left: 0px;width: auto;\">");
+  return HTMLString;}
+
+
+String RootHTMLString_3(){
+String HTMLString = F("<h2>Úroveň jasu:</h2>");
+  if (!Display) {
   HTMLString += CreateButton("Úroveň",""," 1","80","10","disabled");
   HTMLString += CreateButton("Úroveň",""," 2","80","10","disabled");
   HTMLString += CreateButton("Úroveň",""," 3","80","10","disabled");
@@ -68,25 +89,8 @@ String RootHTMLString_2(){
   HTMLString += CreateButton("Úroveň","mb4"," 4","80","10","");
   HTMLString += CreateButton("Úroveň","mb5"," 5","80","10","");}
   HTMLString += F("<p></p>");
+  HTMLString += F("<hr style=\"border-top: 3px solid #095484;margin-left: 0px;width: auto;\">");
   return HTMLString;}
-
-
-String RootHTMLString_3(){
-String HTMLString = F("");
-String DisplayAutomaticOnOff = F("");  
-  if (DisplayOnTime != "" && DisplayOffTime != ""){
-  DisplayAutomaticOnOff = "Automatické zapínání displeje v &nbsp;"+FDOnTime+"&nbsp;&nbsp; hodin<br />Automatické vypínání displeje v &nbsp;"+FDOffTime+"&nbsp;&nbsp; hodin";} else {
-  if (DisplayOnTime == "" && DisplayOffTime == ""){
-  DisplayAutomaticOnOff = F("Automatické zapínání displeje je zakázáno");} else {  
-  if (DisplayOnTime != ""){
-  DisplayAutomaticOnOff = "Automatické zapínání displeje v &nbsp;"+FDOnTime+"&nbsp;&nbsp; hodin";} else {
-  if (DisplayOffTime != ""){
-  DisplayAutomaticOnOff = "Automatické vypínání displeje v &nbsp;"+FDOffTime+"&nbsp;&nbsp; hodin";}}}}
-HTMLString = "<h4>"+DisplayAutomaticOnOff+"</h4>";
-HTMLString += F("<a href =\"/cdof\"><button class=\"button\" style=\"margin-right: 10px; height: 24px; font-size: 14px; font-weight: bold; width: 80px;\">Změnit</button></a>");
-HTMLString += F("<p></p>");
-HTMLString += F("<hr style=\"border-top: 3px solid #095484;margin-left: 0px;width: auto;\">");
-return HTMLString;}  
 
 
 String RootHTMLString_4(){ // Status Doublepoint
