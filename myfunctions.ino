@@ -349,17 +349,22 @@ ArduinoOTA.handle();}}
 
 
 void wificonnect(bool Start) {
+if (Start) {
 WiFiConnectLoop = 0;
 WiFi.mode(WIFI_STA);
-WiFi.begin(ssid, password);
-while (WiFi.status() != WL_CONNECTED) 
-{ 
+WiFi.setAutoReconnect(true);
+WiFi.begin(ssid.c_str(), password.c_str());
+LastWiFiReconnectAttempt = millis();
+while (WiFi.status() != WL_CONNECTED && WiFiConnectLoop < MaxWiFiConnectLoop) {
 MyWaitLoop(500);
-if (SerialMonitor) {Serial.print(".");} 
+if (SerialMonitor) {Serial.print(".");}
 if (!ClockStart && Display) {printCharWithShift2('.',1);}
 MatrixButtonOnOff();
 WiFiConnectLoop += 1;
-if (WiFiConnectLoop >= MaxWiFiConnectLoop) {break;}
+}
+} else if (WiFi.status() != WL_CONNECTED && millis() - LastWiFiReconnectAttempt >= 30000) {
+WiFi.reconnect();
+LastWiFiReconnectAttempt = millis();
 }
 if (WiFi.status() != WL_CONNECTED)
 {ClockWiFiConnectFail = true;

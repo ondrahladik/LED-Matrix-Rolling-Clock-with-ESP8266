@@ -120,7 +120,8 @@ long localMillisAtUpdate = 0;
 int ScrollTextTime = 0; 
 int waitloop = 0;
 int WiFiConnectLoop = 0;
-int MaxWiFiConnectLoop = 30;  // Maximum Number of Loops when Connected to WiFi
+int MaxWiFiConnectLoop = 40;
+unsigned long LastWiFiReconnectAttempt = 0;
 bool StartFail = false;
 bool Display = true; // Displaymode - ON
 int DoublePointStatus = 1; // Doublepoint Status - Default = Permanent ON
@@ -362,7 +363,6 @@ if (ssid == "") {getTimeLocal(); server.handleClient();} else {
  if (!await) {MatrixButtonOnOff();} 
 
   // Check whether there is still an Internet Connection
-  WiFi.mode(WIFI_STA);
   if (WiFi.status() != WL_CONNECTED) {
   wificonnect(false); // Making wireless connection
   if (ClockWiFiConnectFail) {
