@@ -286,11 +286,14 @@ bool SetupSave(String file_name, String contents) {
   swait = true;  
   File this_file = LittleFS.open(file_name, "w");
   if (!this_file) { // failed to open the file, return false
+    swait = false;
     return false;
   }
   int bytesWritten = this_file.print(contents);
  
   if (bytesWritten == 0) { // write failed
+      this_file.close();
+      swait = false;
       return false;
   }
   this_file.close();

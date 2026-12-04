@@ -551,216 +551,85 @@ SendHTMLString(HTMLString);
 HTMLString = F("");}
 
 
+String EscapeHTMLAttribute(String value) {
+  value.replace("&", "&amp;");
+  value.replace("\"", "&quot;");
+  value.replace("<", "&lt;");
+  value.replace(">", "&gt;");
+  value.replace("'", "&#39;");
+  return value;
+}
+
+bool NormalizeDisplayTime(String &value) {
+  value.trim();
+  if (value == "") {return true;}
+  if (value.length() == 4 && value.charAt(1) == ':') {value = "0" + value;}
+  if (value.length() != 5 || value.charAt(2) != ':') {return false;}
+  if (!isDigit(value.charAt(0)) || !isDigit(value.charAt(1)) ||
+      !isDigit(value.charAt(3)) || !isDigit(value.charAt(4))) {return false;}
+  int hour = value.substring(0, 2).toInt();
+  int minute = value.substring(3, 5).toInt();
+  return hour < 24 && minute < 60;
+}
+
+void SendDisplayAutoOnOffForm(String onTime, String offTime, String errorMessage) {
+  String HTMLString = F("<!doctype html><html lang='cs'><head><meta charset='utf-8'>");
+  HTMLString += F("<meta name='viewport' content='width=device-width, initial-scale=1'><title>LED hodiny</title>");
+  HTMLString += F("<style>*,*::before,*::after{box-sizing:border-box}body{max-width:980px;margin:0 auto;padding:24px 20px 40px;background:#111820;color:#e8e4dc;font:16px/1.5 Arial,Helvetica,sans-serif}.form-signin{width:100%;max-width:480px;margin:28px auto;padding:26px;background:#202c34;border:1px solid #35414a;border-radius:10px}h1{margin:0 0 6px;text-align:center;color:#f0b35b;font-size:30px;font-weight:600}h5{margin:0 0 18px;text-align:center;color:#b9c3c6;font-size:14px;font-weight:400}label{display:block;margin:12px 0 5px;color:#c6cecb}input{width:100%;min-height:42px;padding:9px 10px;border:1px solid #46545d;border-radius:5px;background:#111820;color:#e8e4dc;font:inherit}.form-actions{display:flex;gap:12px;margin:12px 0}.form-actions>button{flex:1;min-width:0}button{width:auto;min-height:38px;padding:8px 14px;border:1px solid #46545d;border-radius:6px;background:#202c34;color:#e8e4dc;font:600 14px Arial,Helvetica,sans-serif;cursor:pointer}button:hover{border-color:#f0b35b}.form-note{text-align:center;color:#f0b35b;font-size:12px}.form-error{margin:12px 0 0;color:#ff7373;font-weight:600}@media(max-width:600px){body{padding:14px}.form-signin{margin:10px auto;padding:20px 16px}}</style></head>");
+  HTMLString += F("<body><main class='form-signin'><form action='/cdof' method='post'>");
+  HTMLString += F("<h1>LED hodiny</h1><h5>(Automatické zapínání LED displeje)</h5>");
+  HTMLString += "<label for='DOnT'>Displej zapnut v čase:</label><input type='text' maxlength='5' name='DOnT' id='DOnT' value='" + EscapeHTMLAttribute(onTime) + "'>";
+  HTMLString += "<label for='DOffT'>Displej vypnut v čase:</label><input type='text' maxlength='5' name='DOffT' id='DOffT' value='" + EscapeHTMLAttribute(offTime) + "'>";
+  HTMLString += F("<p class='form-note'>Prázdný formulář deaktivuje funkci</p><div class='form-actions'>");
+  HTMLString += F("<button type='submit'>Uložit</button><button type='button' onclick=\"window.location.href='/'\">Zrušit</button></div>");
+  if (errorMessage != "") {HTMLString += "<p class='form-error' role='alert'>" + errorMessage + "</p>";}
+  HTMLString += F("</form></main></body></html>");
+  SendHTMLString(HTMLString);
+}
+
 void ChangeDisplayAutoOnOff() {
-String HTMLString;
-bool MDTime;
-if (!await) {
-if (server.method() == HTTP_POST) {
-    DisplayOnTime = server.arg("DOnT");
-    DisplayOffTime = server.arg("DOffT");
-    DisplayOnTime.trim();
-    DisplayOffTime.trim();
+  if (await) {PleaseWait(); return;}
 
-    if (DisplayOnTime != "") {
-    MDTime = false;
-    if (DisplayOnTime.length() != 5) {
-    if (DisplayOnTime.length() == 4) {
-    if (DisplayOnTime.indexOf(':') == 1) {
-    DisplayOnTime = "0"+DisplayOnTime;
-    } else {DisplayOnTime = F("!");}
-    } else {DisplayOnTime = F("!");}} else {
-    if (strstr(DisplayOnTime.c_str(), ":") == NULL) {DisplayOnTime = F("!");}}
-    if (DisplayOnTime != "!") {
-    int DP = DisplayOnTime.indexOf(':'); 
-    String CheckMDHourOn = DisplayOnTime.substring(0,DP); 
-    String CheckMDMinOn =  DisplayOnTime.substring(DP+1,6);
-    CheckMDMinOn.trim();
-    int CheckMDHourOnInt, CheckMDMinOnInt;
-    if (IsNumeric(CheckMDHourOn)) {CheckMDHourOnInt = CheckMDHourOn.toInt();} else {DisplayOnTime = F("!");}
-    if (IsNumeric(CheckMDMinOn))  {CheckMDMinOnInt = CheckMDMinOn.toInt();} else {DisplayOnTime = F("!");}
-    if (DisplayOnTime != "" && DisplayOnTime != "!" ) {
-    for (int i=0; i <= 23; i++){
-    if (i ==  CheckMDHourOnInt) {MDTime = true; break;}} 
-    if (!MDTime) {DisplayOnTime = F("!");} else {   
-    MDTime = false;    
-    for (int i=0; i <= 59; i++){
-    if (i ==  CheckMDMinOnInt) {MDTime = true; break;}} 
-    if (!MDTime) {DisplayOnTime = F("!");}}}}}
+  if (server.method() != HTTP_POST) {
+    SendDisplayAutoOnOffForm(FDOnTime, FDOffTime, "");
+    return;
+  }
 
-    if (DisplayOffTime != "") {
-    MDTime = false;
-    if (DisplayOffTime.length() != 5) {
-    if (DisplayOffTime.length() == 4) {
-    if (DisplayOffTime.indexOf(':') == 1) {
-    DisplayOffTime = "0"+DisplayOffTime;
-    } else {DisplayOffTime = F("!");}
-    } else {DisplayOffTime = F("!");}} else {
-    if (strstr(DisplayOffTime.c_str(), ":") == NULL) {DisplayOffTime = F("!");}}
-    if (DisplayOffTime != "!") {
-    int DP = DisplayOffTime.indexOf(':'); 
-    String CheckMDHourOff = DisplayOffTime.substring(0,DP); 
-    String CheckMDMinOff =  DisplayOffTime.substring(DP+1,6);
-    CheckMDMinOff.trim();
-    int CheckMDHourOffInt, CheckMDMinOffInt;
-    if (IsNumeric(CheckMDHourOff)) {CheckMDHourOffInt = CheckMDHourOff.toInt();} else {DisplayOffTime = F("!");}
-    if (IsNumeric(CheckMDMinOff))  {CheckMDMinOffInt = CheckMDMinOff.toInt();} else {DisplayOffTime = F("!");}
-    if (DisplayOffTime != "" && DisplayOffTime != "!") {
-    for (int i=0; i <= 23; i++){
-    if (i== CheckMDHourOffInt) {MDTime = true; break;}} 
-    if (!MDTime) {DisplayOffTime = F("!");} else {   
-    MDTime = false;    
-    for (int i=0; i <= 59; i++){
-    if (i ==  CheckMDMinOffInt) {MDTime = true; break;}} 
-    if (!MDTime) {DisplayOffTime = F("!");}}}}}
+  String newOnTime = server.arg("DOnT");
+  String newOffTime = server.arg("DOffT");
+  bool validOnTime = NormalizeDisplayTime(newOnTime);
+  bool validOffTime = NormalizeDisplayTime(newOffTime);
+  if (!validOnTime || !validOffTime || (newOnTime != "" && newOnTime == newOffTime)) {
+    SendDisplayAutoOnOffForm(newOnTime, newOffTime, "Zadejte čas ve formátu HH:MM v rozsahu 00:00–23:59. Časy zapnutí a vypnutí musí být rozdílné.");
+    return;
+  }
 
-    FDOnTime =  DisplayOnTime;
-    FDOffTime = DisplayOffTime;
+  if (!littleFSInit) {
+    SendDisplayAutoOnOffForm(newOnTime, newOffTime, "Nastavení se nepodařilo uložit do LittleFS.");
+    return;
+  }
 
-    if (DisplayOnTime == "!" || DisplayOffTime == "!" || DisplayOnTime == DisplayOffTime) {
-    if (DisplayOnTime == "!") {DisplayOnTime = F("");} 
-    if (DisplayOffTime == "!") {DisplayOffTime = F("");}  
-    HTMLString = F("<!doctype html><html lang='en-GB'>");
-    HTMLString += F("<head><meta charset='utf-8'>");
-    HTMLString += F("<meta name='viewport' content='width=device-width, initial-scale=1'>");
-    HTMLString += F("<title>LED hodiny</title>");
-    HTMLString += F("<style>");
-    HTMLString += F("*,::after,::before{box-sizing:border-box;}body{margin:0;font-family:");
-    HTMLString += F("'Segoe UI',Roboto,'Helvetica Neue',Arial,'Noto Sans','Liberation Sans';font-size:1rem;");
-    HTMLString += F("font-weight:400;line-height:1.5;color:#212529;background-color:#585858;}.form-control{display:");
-    HTMLString += F("block;width:100%;height:calc(1.5em + .75rem + 2px);border:1px solid #ced4da;}button{border:1px solid");
-    HTMLString += F("transparent;color:#fff;background-color:#007bff;border-color:#007bff;padding:.5rem 1rem;font-size:1.25rem;");
-    HTMLString += F("line-height:1.5;border-radius:.3rem;width:100%}.form-signin{width:100%;max-width:420px;padding:15px;margin:auto;}h1,p{text-align: center}");
-    HTMLString += F("h1 { font-size: 42px; color: #2ECCFA; margin-top: 50px; margin-bottom: 0px; }");
-    HTMLString += F("h5 { font-size: 16px; color: #f5f5f5; text-align:center; margin-top: 0px; margin-bottom: 0px;}"); 
-    HTMLString += F("h6 { font-size: 14px; color: #f5f5f5; text-align:center; margin-top: 0px; margin-bottom: 10px;}"); 
-    HTMLString += F("body{max-width:980px;margin:0 auto;padding:24px 20px 40px;background:#111820!important;color:#e8e4dc!important;font:16px/1.5 Arial,Helvetica,sans-serif!important}h1{color:#f0b35b!important;font-size:30px!important;font-weight:600}h2,h3{color:#f3eee6!important}button{width:auto!important;min-width:88px;min-height:34px;height:auto!important;white-space:nowrap;border:1px solid #46545d!important;border-radius:6px!important;background:#202c34!important;color:#e8e4dc!important;padding:6px 11px!important;font:600 14px Arial,Helvetica,sans-serif!important;cursor:pointer}button:hover{background:#2d3b44!important;border-color:#f0b35b!important}button.selected{border-color:#d59a45!important;box-shadow:0 0 0 1px #d59a45!important;color:#f0b35b!important}input{max-width:100%;min-height:42px;padding:9px 10px;border:1px solid #46545d;border-radius:5px;background:#202c34;color:#e8e4dc;font:inherit}label{color:#c6cecb}a{color:inherit}@media(max-width:600px){body{padding:14px!important}button{max-width:100%}}");
-HTMLString += F("</style>");
-    HTMLString += F("</head>");
-    HTMLString += F("<body><main class='form-signin'>");
-    HTMLString += F("<h1>LED hodiny</h1>");
-    HTMLString += F("<h5>(Automatické zapínání LED displeje ZAP/VYP)</h5>");
-    HTMLString += F("<br/>");
-    HTMLString += F("<h6>Neplatný záznam(y) – prosím opravte!</h6>");
-    HTMLString += F("<br/>");
-    HTMLString += F("<a href =\"/\"><button>zpět na domovskou stránku</button></a>");
-    HTMLString += F("</main>");
-    HTMLString += F("</body>");
-    HTMLString += F("</html>");
-    SendHTMLString(HTMLString);
-    } else {
-    if (littleFSInit){
-    HTMLString = F("<!doctype html><html lang='en-GB'>");
-    HTMLString += F("<head><meta charset='utf-8'>");
-    HTMLString += F("<meta name='viewport' content='width=device-width, initial-scale=1'>");
-    HTMLString += F("<title>LED hodiny</title>");
-    HTMLString += F("<style>");
-    HTMLString += F("*,::after,::before{box-sizing:border-box;}body{margin:0;font-family:");
-    HTMLString += F("'Segoe UI',Roboto,'Helvetica Neue',Arial,'Noto Sans','Liberation Sans';font-size:1rem;");
-    HTMLString += F("font-weight:400;line-height:1.5;color:#212529;background-color:#585858;}.form-control{display:");
-    HTMLString += F("block;width:100%;height:calc(1.5em + .75rem + 2px);border:1px solid #ced4da;}button{border:1px solid");
-    HTMLString += F("transparent;color:#fff;background-color:#007bff;border-color:#007bff;padding:.5rem 1rem;font-size:1.25rem;");
-    HTMLString += F("line-height:1.5;border-radius:.3rem;width:100%}.form-signin{width:100%;max-width:420px;padding:15px;margin:auto;}h1,p{text-align: center}");
-    HTMLString += F("h1 { font-size: 42px; color: #2ECCFA; margin-top: 50px; margin-bottom: 0px; }");
-    HTMLString += F("h5 { font-size: 16px; color: #f5f5f5; text-align:center; margin-top: 0px; margin-bottom: 0px;}"); 
-    HTMLString += F("h6 { font-size: 14px; color: #f5f5f5; text-align:center; margin-top: 0px; margin-bottom: 10px;}"); 
-    HTMLString += F("body{max-width:980px;margin:0 auto;padding:24px 20px 40px;background:#111820!important;color:#e8e4dc!important;font:16px/1.5 Arial,Helvetica,sans-serif!important}h1{color:#f0b35b!important;font-size:30px!important;font-weight:600}h2,h3{color:#f3eee6!important}button{width:auto!important;min-width:88px;min-height:34px;height:auto!important;white-space:nowrap;border:1px solid #46545d!important;border-radius:6px!important;background:#202c34!important;color:#e8e4dc!important;padding:6px 11px!important;font:600 14px Arial,Helvetica,sans-serif!important;cursor:pointer}button:hover{background:#2d3b44!important;border-color:#f0b35b!important}button.selected{border-color:#d59a45!important;box-shadow:0 0 0 1px #d59a45!important;color:#f0b35b!important}input{max-width:100%;min-height:42px;padding:9px 10px;border:1px solid #46545d;border-radius:5px;background:#202c34;color:#e8e4dc;font:inherit}label{color:#c6cecb}a{color:inherit}@media(max-width:600px){body{padding:14px!important}button{max-width:100%}}");
-HTMLString += F("</style>");
-    HTMLString += F("</head>");
-    HTMLString += F("<body><main class='form-signin'>");
-    HTMLString += F("<h1>LED hodiny</h1>");
-    HTMLString += F("<h5>(LED Matrix Display automatically ON/OFF)</h5>");
-    HTMLString += F("<br/>");
-    HTMLString += F("<h6>Nastavení byla uložena<br /><br />Po návratu na domovskou stránku se Hodiny restartují</h6>");
-    HTMLString += F("<br/>");
-    HTMLString += F("<a href =\"/\"><button>zpět na domovskou stránku</button></a>");
-    HTMLString += F("</main>");
-    HTMLString += F("</body>");
-    HTMLString += F("</html>");   
-    SendHTMLString(HTMLString);
-    if (DisplayOnTime != ""){
-    SetupSave("display-on-time.txt", DisplayOnTime);} else {
-    if (LittleFS.exists("/display-on-time.txt")){LittleFS.remove("/display-on-time.txt");}}
-    if (DisplayOffTime != ""){
-    SetupSave("display-off-time.txt", DisplayOffTime);} else {
-    if (LittleFS.exists("/display-off-time.txt")){LittleFS.remove("/display-off-time.txt");}}
-    SetupSave("display-change-time.txt", "True"); // Display On/Off Daten wurden geändert
-    MyWaitLoop(500); // 0,5 sek. wait 
-    if (SerialMonitor) {Serial.println(F("Zobrazeni automaticky ON/OFF Data ulozena... "));} 
-    RebootNow = true;
-    }
-     else
-     { // Access data was not saved
-     if (SerialMonitor) {Serial.println(F("Pristupova data a nastaveni nebyly ulozeny !"));}
-    HTMLString =  F("<!doctype html><html lang='en-GB'>");
-    HTMLString += F("<head><meta charset='utf-8'>");
-    HTMLString += F("<meta name='viewport' content='width=device-width, initial-scale=1'>");
-    HTMLString += F("<title>LED hodiny</title>");
-    HTMLString += F("<style>");
-    HTMLString += F("*,::after,::before{box-sizing:border-box;}body{margin:0;font-family:");
-    HTMLString += F("'Segoe UI',Roboto,'Helvetica Neue',Arial,'Noto Sans','Liberation Sans';font-size:1rem;");
-    HTMLString += F("font-weight:400;line-height:1.5;color:#212529;background-color:#585858;}.form-control{display:");
-    HTMLString += F("block;width:100%;height:calc(1.5em + .75rem + 2px);border:1px solid #ced4da;}button{border:1px solid");
-    HTMLString += F("transparent;color:#fff;background-color:#007bff;border-color:#007bff;padding:.5rem 1rem;font-size:1.25rem;");
-    HTMLString += F("line-height:1.5;border-radius:.3rem;width:100%}.form-signin{width:100%;max-width:420px;padding:15px;margin:auto;}h1,p{text-align: center}"); 
-    HTMLString += F("h1 { font-size: 42px; color: #2ECCFA; margin-top: 50px; margin-bottom: 0px; }");   
-    HTMLString += F("h5 { font-size: 16px; color: #f5f5f5; text-align:center; margin-top: 0px; margin-bottom: 0px;}"); 
-    HTMLString += F("h6 { font-size: 14px; color: #f5f5f5; text-align:center; margin-top: 0px; margin-bottom: 10px;}"); 
-    HTMLString += F("body{max-width:980px;margin:0 auto;padding:24px 20px 40px;background:#111820!important;color:#e8e4dc!important;font:16px/1.5 Arial,Helvetica,sans-serif!important}h1{color:#f0b35b!important;font-size:30px!important;font-weight:600}h2,h3{color:#f3eee6!important}button{width:auto!important;min-width:88px;min-height:34px;height:auto!important;white-space:nowrap;border:1px solid #46545d!important;border-radius:6px!important;background:#202c34!important;color:#e8e4dc!important;padding:6px 11px!important;font:600 14px Arial,Helvetica,sans-serif!important;cursor:pointer}button:hover{background:#2d3b44!important;border-color:#f0b35b!important}button.selected{border-color:#d59a45!important;box-shadow:0 0 0 1px #d59a45!important;color:#f0b35b!important}input{max-width:100%;min-height:42px;padding:9px 10px;border:1px solid #46545d;border-radius:5px;background:#202c34;color:#e8e4dc;font:inherit}label{color:#c6cecb}a{color:inherit}@media(max-width:600px){body{padding:14px!important}button{max-width:100%}}");
-HTMLString += F("</style>");
-    HTMLString += F("</head>");
-    HTMLString += F("<body><main class='form-signin'>");
-    HTMLString += F("<h1LED hodiny</h1>");
-    HTMLString += F("<h5>(Automatické zapínání LED displeje)</h5>");
-    HTMLString += F("<br/>");
-    HTMLString += F("<h6>Chyba při ukládání přístupových dat a nastavení<br />Hodiny se restartují</h6>");
-    HTMLString += F("<br/>");
-    HTMLString += F("<a href =\"/\"><button>zpět na domovskou stránku</button></a>");
-    HTMLString += F("</main>");
-    HTMLString += F("</body>");
-    HTMLString += F("</html>"); 
-    SendHTMLString(HTMLString);
-    if (!Display) {sendCmdAll(CMD_SHUTDOWN, 1);}
-    printStringWithShift("        +++       Hodiny se restartují      +++           ",ScrollTextTime);
-    ESP.restart();  
-    } 
-    SendHTMLString(HTMLString);
-    } // Ende Inputerror
-  } else {  
-    HTMLString =  F("<!doctype html><html lang='en-GB'>");
-    HTMLString += F("<head><meta charset='utf-8'>");
-    HTMLString += F("<meta name='viewport' content='width=device-width, initial-scale=1'>");
-    HTMLString += F("<title>LED hodiny</title>");
-    HTMLString += F("<style>");
-    HTMLString += F("*,::after,::before{box-sizing:border-box;}body{margin:0;font-family:");
-    HTMLString += F("'Segoe UI',Roboto,'Helvetica Neue',Arial,'Noto Sans','Liberation Sans';font-size:1rem;");
-    HTMLString += F("font-weight:400;line-height:1.5;color:#212529;background-color:#585858;}.form-control{display:");
-    HTMLString += F("block;width:100%;height:calc(1.5em + .75rem + 2px);border:1px solid #ced4da;}button{border:1px solid");
-    HTMLString += F("transparent;color:#fff;background-color:#007bff;border-color:#007bff;padding:.5rem 1rem;font-size:1.25rem;");
-    HTMLString += F("line-height:1.5;border-radius:.3rem;width:100%}.form-signin{width:100%;max-width:420px;padding:15px;margin:auto;}h1,p{text-align: center}");
-    HTMLString += F("label {color: white;}");
-    HTMLString += F("h1 { font-size: 42px; color: #2ECCFA; margin-top: 50px; margin-bottom: 0px; }");
-    HTMLString += F("h5 { font-size: 16px; color: #f5f5f5; text-align:center; margin-top: 0px; margin-bottom: 0px;}"); 
-    HTMLString += F("h6 { font-size: 12px; color: #ffcc00; text-align:center; margin-top: 15px; margin-bottom: 15px;}");
-    HTMLString += F(".form-actions{display:flex;gap:12px;margin:12px 0}.form-actions>button{flex:1;width:100%!important;min-width:0!important}");
-    HTMLString += F("body{max-width:980px;margin:0 auto;padding:24px 20px 40px;background:#111820!important;color:#e8e4dc!important;font:16px/1.5 Arial,Helvetica,sans-serif!important}h1{color:#f0b35b!important;font-size:30px!important;font-weight:600}h2,h3{color:#f3eee6!important}button{width:auto!important;min-width:88px;min-height:34px;height:auto!important;white-space:nowrap;border:1px solid #46545d!important;border-radius:6px!important;background:#202c34!important;color:#e8e4dc!important;padding:6px 11px!important;font:600 14px Arial,Helvetica,sans-serif!important;cursor:pointer}button:hover{background:#2d3b44!important;border-color:#f0b35b!important}button.selected{border-color:#d59a45!important;box-shadow:0 0 0 1px #d59a45!important;color:#f0b35b!important}input{max-width:100%;min-height:42px;padding:9px 10px;border:1px solid #46545d;border-radius:5px;background:#202c34;color:#e8e4dc;font:inherit}label{color:#c6cecb}a{color:inherit}@media(max-width:600px){body{padding:14px!important}button{max-width:100%}}");
-HTMLString += F("</style>");
-    HTMLString += F("</head>");
-    HTMLString += F("<body><main class='form-signin'>");
-    HTMLString += F("<form action='/cdof' method='post'>");
-    HTMLString += F("<h1>LED hodiny</h1>");
-    HTMLString += F("<h5>(Automatické zapínání LED displeje)</h5>");
-    HTMLString += "<div class='form-floating'><br/><label>Displej zapnut v čase:</label><input type='text' maxlength='5' class='form-control' name='DOnT' id='DOnT' value='"+FDOnTime+"'></div>";
-    HTMLString += "<div class='form-floating'><br/><label>Displej vypnut v čase:</label><input type='text' maxlength='5' class='form-control' name='DOffT' id='DOffT' value='"+FDOffTime+"'></div>";
-    HTMLString += F("<h6>*) - Prázdný formulář deaktivuje funkci</h6>");
-    HTMLString += F("<div class='form-actions'>");
-    HTMLString += F("<button type='submit'>Uložit</button>");
-    HTMLString += F("<button type='button' onclick=\"window.location.href='/'\">Zrušit</button>");
-    HTMLString += F("</div>");
-    HTMLString += F("</form>");
-    HTMLString += F("</main>");
-    HTMLString += F("</body>");
-    HTMLString += F("</html>");  
-    SendHTMLString(HTMLString);}} else {PleaseWait();}}  // Send HTMLString or wait
+  bool saved = true;
+  if (newOnTime != "") {saved = SetupSave("display-on-time.txt", newOnTime) && saved;}
+  else if (LittleFS.exists("/display-on-time.txt")) {saved = LittleFS.remove("/display-on-time.txt") && saved;}
+
+  if (newOffTime != "") {saved = SetupSave("display-off-time.txt", newOffTime) && saved;}
+  else if (LittleFS.exists("/display-off-time.txt")) {saved = LittleFS.remove("/display-off-time.txt") && saved;}
+
+  if (saved) {saved = SetupSave("display-change-time.txt", "True");}
+  if (!saved) {
+    SendDisplayAutoOnOffForm(newOnTime, newOffTime, "Nastavení se nepodařilo uložit do LittleFS.");
+    return;
+  }
+
+  DisplayOnTime = newOnTime;
+  DisplayOffTime = newOffTime;
+  FDOnTime = newOnTime;
+  FDOffTime = newOffTime;
+  RebootNow = true;
+  server.sendHeader("Location", "/", true);
+  server.send(303, "text/plain", "");
+}
 
 
 void DisplayCheck() {
