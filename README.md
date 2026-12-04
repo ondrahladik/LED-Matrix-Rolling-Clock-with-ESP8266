@@ -1,8 +1,7 @@
 # LED-Matrix-Rolling-Clock-with-ESP8266
 
-LED-Matrix-Rolling-Clock with ESP8266 (WEMOS D1 mini)
-
-<b>This is a modified version that is completely translated into Czech.</b>
+LED-Matrix-Rolling-Clock with ESP8266 (WEMOS D1 mini)   
+**This is a modified version that is completely translated into Czech.**
 
 # Pinout
 
@@ -15,7 +14,6 @@ LED-Matrix-Rolling-Clock with ESP8266 (WEMOS D1 mini)
 | D8      | DIN     |
 
 - VCC = 5V
-
 - D3 = Button to GND (optional)
 
 # Installation
