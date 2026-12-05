@@ -100,6 +100,36 @@ RunText = false;}}
 
 
 String cleanText(String text) {
+  text.replace("á", "a");
+  text.replace("č", "c");
+  text.replace("ď", "d");
+  text.replace("é", "e");
+  text.replace("ě", "e");
+  text.replace("í", "i");
+  text.replace("ň", "n");
+  text.replace("ó", "o");
+  text.replace("ř", "r");
+  text.replace("š", "s");
+  text.replace("ť", "t");
+  text.replace("ú", "u");
+  text.replace("ů", "u");
+  text.replace("ý", "y");
+  text.replace("ž", "z");
+  text.replace("Á", "A");
+  text.replace("Č", "C");
+  text.replace("Ď", "D");
+  text.replace("É", "E");
+  text.replace("Ě", "E");
+  text.replace("Í", "I");
+  text.replace("Ň", "N");
+  text.replace("Ó", "O");
+  text.replace("Ř", "R");
+  text.replace("Š", "S");
+  text.replace("Ť", "T");
+  text.replace("Ú", "U");
+  text.replace("Ů", "U");
+  text.replace("Ý", "Y");
+  text.replace("Ž", "Z");
   text.replace("’", "'");
   text.replace("“", "\"");
   text.replace("”", "\"");
