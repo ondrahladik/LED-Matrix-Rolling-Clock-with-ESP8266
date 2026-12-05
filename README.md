@@ -30,5 +30,3 @@ Tlačítko zároveň slouží k zapnutí a vypnutí displeje. Nastavení Wi-Fi l
 ## Webové rozhraní
 
 Hodiny umožňují měnit nastavení přes webové rozhraní. Otevřete IP adresu hodin nebo adresu [http://ledmatrixclock.local](http://ledmatrixclock.local).
-
-##](https://www.youtube.com/watch?v=ZmM3IA_AyQY)
