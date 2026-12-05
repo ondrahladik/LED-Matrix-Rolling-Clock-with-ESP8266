@@ -1,11 +1,10 @@
-# LED-Matrix-Rolling-Clock-with-ESP8266
+# LED hodiny s posuvným textem a ESP8266
 
-LED-Matrix-Rolling-Clock with ESP8266 (WEMOS D1 mini)   
-**This is a modified version that is completely translated into Czech.**
+LED hodiny s řadičem ESP8266 (WEMOS D1 mini). Tato upravená verze je přeložena do češtiny.
 
-# Pinout
+## Zapojení
 
-| ESP8266 | Max7219 |
+| ESP8266 | MAX7219 |
 | ------- | ------- |
 | VCC     | VCC     |
 | GND     | GND     |
@@ -13,27 +12,23 @@ LED-Matrix-Rolling-Clock with ESP8266 (WEMOS D1 mini)
 | D7      | CS      |
 | D8      | DIN     |
 
-- VCC = 5V
-- D3 = Button to GND (optional)
+- VCC = 5 V
+- D3 = tlačítko připojené na GND (volitelné)
 
-# Installation
+## Uvedení do provozu
 
-When the clock is switched on for the first time, an access point is started. (SSID: LED-Matrix-Clock)   
-In the captive portal (standard IP: 192.168.4.1) where you can select your own WLAN.   
-The API-key and the city-ID of "OpenWeatherMap" can also be entered here. (Optional)    
+Při prvním zapnutí hodin se spustí přístupový bod s názvem **LED-Matrix-Clock**. Připojte se k němu a otevřete stránku **Nastavení hodin** na výchozí adrese `192.168.4.1`. Zde vyberete svou síť Wi-Fi a zadáte její heslo.
 
-# Changing the WLAN password
+Volitelně můžete zadat také API klíč a ID města ze služby OpenWeatherMap.
 
-When a button installed is (**pin D3 to ground**) then here.    
-Press the button until the access point is started (10 times).     
-The button also serves to switch the display on and off at the same time.    
-Or changing over Webinterface right bottom of the root site.     
+## Změna přihlašovacích údajů k Wi-Fi
 
-# Webinterface
+Pokud je připojené tlačítko (D3 na GND), stiskněte ho desetkrát, dokud se nespustí přístupový bod.
 
-The watch also uses a web interface to make settings.   
-The call is made via the IP address of the clock or http://ledmatrixclock.local
+Tlačítko zároveň slouží k zapnutí a vypnutí displeje. Nastavení Wi-Fi lze změnit také přes webové rozhraní v pravé dolní části hlavní stránky.
 
-# Video
+## Webové rozhraní
 
-YouTube Video: (English): https://www.youtube.com/watch?v=ZmM3IA_AyQY
+Hodiny umožňují měnit nastavení přes webové rozhraní. Otevřete IP adresu hodin nebo adresu [http://ledmatrixclock.local](http://ledmatrixclock.local).
+
+##](https://www.youtube.com/watch?v=ZmM3IA_AyQY)
