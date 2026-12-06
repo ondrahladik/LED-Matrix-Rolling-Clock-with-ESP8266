@@ -47,12 +47,6 @@ Serial.println(F("Stahovani udajů o pocasi – cekejte prosim ..."));}
     if (IntATemperature > 9) {   
     ATemp = "            Teplota:      " + String(AT) + " " + ATemperature + String(deg) + "C ";} else { // only current Temperature
     ATemp = "            Teplota:      " + String(AT) + "  " + ATemperature + String(deg) + "C ";}} // only current Temperature
-    if (humidity > 99) {
-    AHum =  "            Vlhkost:      " + String(AL) + " " + String(humidity) + " %";} else {
-    if (humidity < 10) { 
-    AHum =  "            Vlhkost:      " + String(AL) + "   " + String(humidity) + " % ";} else {   
-    AHum =  "            Vlhkost:      " + String(AL) + " " + String(humidity) + " % ";}}
-
     weatherString = "      +++        Aktualni udaje o pocasi pro " + String(cleanText(weatherLocation)) + ":    ---    ";
     WPweatherString = "+++ Aktualní udaje o počasí pro " + String(weatherLocation) + ":    ---    ";
     weatherString += "Teplota:   " + ATemperature + String(deg) + "C    ---    ";
@@ -74,7 +68,6 @@ Serial.println(F("Stahovani udajů o pocasi – cekejte prosim ..."));}
     Serial.println(F(""));} // for DeBug
 
     if (weatherLocation != "") {StatusOpenWeatherMap = F("OK");} else {StatusOpenWeatherMap = F("Error");}
-    if (FirstWeatherData && weatherLocation != "") {FirstWeatherData = false;}
     if (weatherLocation != "") {if (SerialMonitor) {Serial.println(F("Udaje o pocasi byly uspesne nacteny ..."));}} else
                                {if (SerialMonitor) {Serial.println(F("Nejsou nacteny zadne aktualni udaje o pocasi ..."));}}               
     } else {
@@ -83,7 +76,7 @@ Serial.println(F("Stahovani udajů o pocasi – cekejte prosim ..."));}
     Serial.println();} 
     weatherString = F("     +++       Nejsou k dispozici zadne aktualni udaje o pocasi!     +++              ");  
     WPweatherString = F("+++ Nejsou k dispozici zadne aktualni udaje o pocasi! +++"); 
-    ATemp = weatherString; AHum = weatherString;
+    ATemp = weatherString;
     StatusOpenWeatherMap = F("Chyba");} 
     } else {
      if (SerialMonitor) { 
@@ -92,7 +85,7 @@ Serial.println(F("Stahovani udajů o pocasi – cekejte prosim ..."));}
      Serial.println(F(""));}
      weatherString = F("     +++       Pripojeni k serveru OpenWeatherMap se nezdarilo !     +++              ");  
      WPweatherString = F("+++ Pripojeni k serveru OpenWeatherMap se nezdarilo ! +++"); 
-     ATemp = weatherString; AHum = weatherString;
+     ATemp = weatherString;
      StatusOpenWeatherMap = F("Chyba"); 
       }} else {
     if (SerialMonitor) {  
@@ -101,7 +94,7 @@ Serial.println(F("Stahovani udajů o pocasi – cekejte prosim ..."));}
     Serial.println(F(""));} 
     weatherString = F("     +++       Pripojeni k serveru OpenWeatherMap se nezdarilo !     +++              ");  
      WPweatherString = F("+++ Pripojeni k serveru OpenWeatherMap se nezdarilo ! +++"); 
-    ATemp = weatherString; AHum = weatherString;
+    ATemp = weatherString;
     StatusOpenWeatherMap = F("Chyba");}   
 http.end();
 client.flush();
@@ -109,7 +102,7 @@ client.stop();
 } else { 
 weatherString = F("     +++       Pripojeni k serveru OpenWeatherMap se nezdarilo !     +++              ");  
 WPweatherString = F("+++ Pripojeni k serveru OpenWeatherMap se nezdarilo ! +++"); 
-ATemp = weatherString; AHum = weatherString; 
+ATemp = weatherString;
 StatusOpenWeatherMap = F("Chyba"); 
 client.flush();
 client.stop();

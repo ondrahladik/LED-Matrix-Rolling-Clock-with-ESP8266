@@ -364,6 +364,7 @@ void WeatherFunctionsOn() {
 if (!await) {  
 if (!WeatherFunctions) {
 WeatherFunctions = true;
+LastWeatherUpdate = 0;
 OWMAdjustChange = true;
 StatusOpenWeatherMap = F("enabled");
 if (littleFSInit) {

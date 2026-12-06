@@ -29,10 +29,8 @@ bool FormatFileSystem = false; // true formats LittleFS at startup
 const int PushButtonPin = D3; // D3 / GPIO 0
 
 // Display schedule in minutes past each hour
-int OnlyTempViewTimeCount = 6;
-String OnlyTempViewTime[] = {"3","12","21","36","48","57"};
-int OnlyHumViewTimeCount = 5;
-String OnlyHumViewTime[] = {"6","24","33","39","51"};
+int OnlyTempViewTimeCount = 4;
+String OnlyTempViewTime[] = {"5","25","35","55"};
 int DateViewTimeCount = 5;
 String DateViewTime[] = {"9","18","27","42","54"};
 int FullWeatherViewTimeCount = 3;
@@ -45,10 +43,11 @@ String password = "";   // Password on network
 String weatherKey = ""; // API-Key von OpenWeatherMap - https://openweathermap.org
 String cityID = "";     // OpenWeatherMap City-ID 
 bool AccessOpenWeatherMap = false;
+const unsigned long WeatherUpdateInterval = 15UL * 60UL * 1000UL;
+unsigned long LastWeatherUpdate = 0;
 
 String WeatherLocation = "";
 String StatusOpenWeatherMap = "";
-bool FirstWeatherData = true;
 
 // NTP Server Pool for Ireland:
 static const char ntpServerName[] = "uk.pool.ntp.org";    //Find local Server under http://www.pool.ntp.org/zone/uk
@@ -81,7 +80,6 @@ String SText = "";
 String weatherString = "";
 String WPweatherString = "";
 String ATemp = "";
-String AHum = "";
 String DateString = "";
 String cip = "";
 String cip2 = "";
@@ -215,6 +213,9 @@ void setup() {
   ArduinoOTA.begin();
   // Start TCP (HTTP) Server
   WebServerStart();
+  if (WeatherFunctions && AccessOpenWeatherMap) {
+  getWeatherData();
+  LastWeatherUpdate = millis();}
   if (SerialMonitor) {
   if (!WeatherFunctions) {
   Serial.println(F(""));
@@ -401,6 +402,10 @@ if (ssid == "") {getTimeLocal(); server.handleClient();} else {
   // Only if there is a WiFi Connection
   if (!ClockWiFiConnectFail) { 
   HandleOTAandWebServer();
+  if (WeatherFunctions && AccessOpenWeatherMap &&
+      (LastWeatherUpdate == 0 || millis() - LastWeatherUpdate >= WeatherUpdateInterval)) {
+  getWeatherData();
+  LastWeatherUpdate = millis();}
   if (StartFail) {if (SerialMonitor) {Serial.println(F("Hodiny se restartuji..."));}
   if (!Display) {sendCmdAll(CMD_SHUTDOWN, 1);}
   printStringWithShift("        +++       Hodiny se restartuji      +++           ",ScrollTextTime); 
@@ -475,7 +480,7 @@ await = false;} // Start of the clock - End
   if (Display) {
   if (GoMatrixAction()) { // No more Actions 10 minutes before the Matrix switches off automatically!
                           // (for Safe switching off of the Matrix - No possible overlap with an Action)
-  // Outdoor Temperature --- 3x per Hour (default)
+  // Outdoor Temperature --- show the latest downloaded value
   if (WeatherFunctions) {
   for (int i=0; i < OnlyTempViewTimeCount; i++){
   if  (String(m)+":"+String(s) == OnlyTempViewTime[i]+":10") {PDP = true;} // Doublepoint on
@@ -483,28 +488,10 @@ await = false;} // Start of the clock - End
     await = true;
     // *** Outdoor Temperature ***
     if (WeatherFunctions && AccessOpenWeatherMap){
-    getWeatherData(); // Get current weather data (download)
     SIC = true; // ScrollIn Clock
     printStringWithShift(ATemp.c_str(), ScrollTextTime); // Show Outdoor Temperature
     if (StatusOpenWeatherMap == "OK") { MyWaitLoop(10000);} // short wait (10 sek. - default)
     printStringWithShift("             ", ScrollTextTime);} // Let the Outdoor Temperature run from the display
-    if (SIC) {ClockScrollIn(); SIC = false;} // ScrollIn Clock
-    PDP = false; // Doublepoint permanently off again when flashing mode
-    await = false;}}}
-
-  // Outdoor Air Humidity --- 3x per Hour (default)
-  if (WeatherFunctions) {
-  for (int i=0; i < OnlyHumViewTimeCount; i++){
-  if  (String(m)+":"+String(s) == OnlyHumViewTime[i]+":10") {PDP = true;} // Doublepoint on
-  if  (String(m)+":"+String(s) == OnlyHumViewTime[i]+":11") { 
-    await = true;
-    // *** Outdoor Air Humidity ***
-    if (WeatherFunctions && AccessOpenWeatherMap){
-    getWeatherData();
-    SIC = true; // ScrollIn Clock
-    printStringWithShift(AHum.c_str(), ScrollTextTime); // Display Outdoor Humidity
-    if (StatusOpenWeatherMap == "OK") { MyWaitLoop(10000);} // short wait (10 sec. - default)
-    printStringWithShift("             ", ScrollTextTime);} // Let the outside air humidity run from the display
     if (SIC) {ClockScrollIn(); SIC = false;} // ScrollIn Clock
     PDP = false; // Doublepoint permanently off again when flashing mode
     await = false;}}}
@@ -525,13 +512,12 @@ await = false;} // Start of the clock - End
     PDP = false; //Doublepoint permanently off again when flashing mode
     await = false;}}}
 
-  // Detailed Weather --- 2x per Hour (default)
+  // Detailed Weather --- 3x per hour, using the latest downloaded data
   if (WeatherFunctions && AccessOpenWeatherMap) { 
   for (int i=0; i < FullWeatherViewTimeCount; i++) {
   if  (String(m)+":"+String(s) == FullWeatherViewTime[i]+":10") {PDP = true;} // Doublepoint on   
   if  (String(m)+":"+String(s) == FullWeatherViewTime[i]+":11") { 
   await = true;
-  getWeatherData();
   printStringWithShift(weatherString.c_str(), ScrollTextTime);
   ClockScrollIn(); // ScrollIn Clock 
   PDP = false; //Doublepoint permanently off again when flashing mode
