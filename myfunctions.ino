@@ -1,31 +1,5 @@
 // **************************** My Functions ***************************************************
 
-void Greetings() { 
-getTimeLocal(); 
-GreetingsToday = false;                                         
-GT = F("");
-String GreetingText = F("");
-OwnerFirstName.trim(); OwnerLastName.trim(); OwnerGender.trim(); OwnerBirthday.trim();
-// Birthday greeting for the configured owner
-if (OwnerFirstName != "" && OwnerGender != "" && OwnerBirthday != "" &&
-    (String(d) + "." + String(mo)) == OwnerBirthday &&
-    (OwnerGender == "male" || OwnerGender == "female")) {
-  GreetingText = "Vsechno nejlepsi k narozeninam " + OwnerFirstName;
-  if (ClockStart) {
-    GT = "       +++     " + cleanText(GreetingText) + "     +++                  ";
-    GT1 = "+++ " + GreetingText + " +++";
-  } else {
-    GT = "       +++     " + cleanText(GreetingText) + "     +++           ";
-    GT1 = "+++ " + GreetingText + " +++";
-  }
-  GreetingsToday = true;
-  if (SerialMonitor) {Serial.println("Dobre: " + GT);}
-  SIC = true; // for ScrollIn Clock
-  if (Display) {printStringWithShift(GT.c_str(), ScrollTextTime);}
-}
-}
-
-
 void clearscreen() { 
 for(int i=0; i<10; i++) {
 if (SerialMonitor) {Serial.println(F("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"));}}}
@@ -539,10 +513,10 @@ SHTMLString = F("");} // String leeren
 String Politeness(bool hasOwner) {
 String PReturn = F("");  
 if (hasOwner) {
-if (h >= 0 && h < 12)   {PReturn = "        +++  Dobre rano "+OwnerFirstName+"   Hezky den  +++           ";} 
+if (h >= 0 && h < 12)   {PReturn = "        +++  Dobre rano "+OwnerName+"   Hezky den  +++           ";}
 if (h >= 12 && h < 18)  {PReturn = F("        +++  Hezky den  +++           ");} 
-if (h >= 18 && h < 21)  {PReturn = "        +++  Dobry vecer "+OwnerFirstName+"   uvidime se brzy +++           ";} 
-if (h >= 21 && h <= 23) {PReturn = "        +++  Dobrou noc "+OwnerFirstName+" +++           ";}} else {
+if (h >= 18 && h < 21)  {PReturn = "        +++  Dobry vecer "+OwnerName+"   uvidime se brzy +++           ";}
+if (h >= 21 && h <= 23) {PReturn = "        +++  Dobrou noc "+OwnerName+" +++           ";}} else {
 if (h >= 0 && h < 12)   {PReturn = F("        +++  Dobre rano... Hezky den  +++           ");} 
 if (h >= 12 && h < 18)  {PReturn = F("        +++  Hezky den  +++           ");} 
 if (h >= 18 && h < 21)  {PReturn = F("        +++  Dobry vecer ...   uvidime se brzy +++           ");} 

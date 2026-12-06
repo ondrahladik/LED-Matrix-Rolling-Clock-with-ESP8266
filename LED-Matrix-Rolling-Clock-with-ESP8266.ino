@@ -15,11 +15,8 @@
 
 ESP8266WebServer server(80);
 
-// Owner details used for greetings and birthdays
-String OwnerFirstName = "";
-String OwnerLastName = "";
-String OwnerGender = ""; // male or female
-String OwnerBirthday = ""; // day.month
+// Owner name for greetings
+String OwnerName = "";
 
 int APIPA1 = 192; int APIPA2 = 168; int APIPA3 = 4; int APIPA4 = 1; // Captive portal address
 int ScrollClockTime = 80;
@@ -56,9 +53,6 @@ WiFiUDP Udp;
 unsigned int localPort = 1701; // local port for listening to UDP packets
 time_t getNtpTime();
 void sendNTPpacket(IPAddress &address);
-
-// GreetingsToday
-bool GreetingsToday = false;
 
 // For Clock Reboot and Reset
 bool ResetNow = false; // For Clock Reset
@@ -99,8 +93,6 @@ bool await = false;
 bool swait = false;
 bool littleFSInit = true;
 
-String GT =  ""; // Greetings
-String GT1 = ""; // Greetings
 
 #define MAX_DIGITS 16
 byte dig[MAX_DIGITS] = {0};
@@ -124,7 +116,7 @@ bool StartFail = false;
 bool Display = true; // Displaymode - ON
 int DoublePointStatus = 1; // Doublepoint Status - Default = Permanent ON
 bool PDP = false;
-bool EnhancedFunctions = true; // Additional Functions ON / OFF - Standard = ON (Date, Holidays, Birthdays, etc.)
+bool EnhancedFunctions = true; // Additional date display ON / OFF - Default = ON
 bool WeatherFunctions = true; // Weather Data Function ON / OFF - Default = ON (OpenWeatherMap API Key and City ID Available)
 int StartStopServers = 0;
 int APStart = 0;
@@ -324,7 +316,7 @@ void setup() {
   if (FormatedTime() >= FormatedDisplayOffTime() && String(d) + "." + String(mo) != "31.12") {
   Display = false; 
   ClockStart = false;
-  if (OwnerFirstName != "") { 
+  if (OwnerName != "") {
   SText = Politeness(true);} else {SText = Politeness(false);}
   printStringWithShift(SText.c_str(),ScrollTextTime);
   sendCmdAll(CMD_SHUTDOWN,0);
@@ -417,11 +409,10 @@ if (ClockStart) {
 ClockStart = false; // Setup beendet 
 await = true; 
 // *********************  Greeting at startup for the owner **********************************************************
-if (OwnerFirstName != "") {
-String SHT= "       +++   Vitejte  "+cleanText(OwnerFirstName)+"    ---    Hodiny jsou spusteny...       +++                    "; 
+if (OwnerName != "") {
+String SHT= "       +++   Vitejte  "+cleanText(OwnerName)+"    ---    Hodiny jsou spusteny...       +++                    ";
 printStringWithShift(SHT.c_str(), ScrollTextTime);} else {
 printStringWithShift("       +++     Hodiny jsou spusteny...     +++                    ", ScrollTextTime);} 
-Greetings(); // First, greetings and Holidays if available 
 sendCmdAll(CMD_SHUTDOWN,0); // Display switch off
 if (DoublePointStatus == 0)
 {dots = 0;} else {dots = 1;}  // Doublepoint Status
@@ -438,7 +429,7 @@ await = false;} // Start of the clock - End
   if (SerialMonitor) {Serial.println(F("Zobrazuji Ducha"));}  
   ShowGhost();} // Ghost at Midnight
   getTimeLocal(); 
-  if (EnhancedFunctions) {Greetings(); // Determine Greetings for the new Day  
+  if (EnhancedFunctions) {
   DateString = ExpandedDateEN();}
   PDP = false; // Doublepoint permanently off again when flashing mode
   await = false;}}
@@ -449,7 +440,7 @@ await = false;} // Start of the clock - End
   if  (String(h)+":"+String(m)+":"+String(s) == DisplayOffTime+":8") {     
   await = true;
   Display = false; 
-  if (OwnerFirstName != "") { 
+  if (OwnerName != "") {
   SText = Politeness(true);} else {SText = Politeness(false);}
   printStringWithShift(SText.c_str(),ScrollTextTime);
   sendCmdAll(CMD_SHUTDOWN,0); // Matrix switch off
@@ -468,7 +459,7 @@ await = false;} // Start of the clock - End
   printStringWithShift("           ",1);  
   sendCmdAll(CMD_SHUTDOWN,1); // Matrix turn on
   MyWaitLoop(1500); // short wait
-  if (OwnerFirstName != "") { 
+  if (OwnerName != "") {
   SText = Politeness(true);} else {SText = Politeness(false);}
   printStringWithShift(SText.c_str(),ScrollTextTime);
   ClockScrollIn(); // Scroll the Time in the Display
@@ -496,7 +487,7 @@ await = false;} // Start of the clock - End
     PDP = false; // Doublepoint permanently off again when flashing mode
     await = false;}}}
 
-  // Additional Functions (Date, Holidays, Birthdays) --- every 10 Minutes
+  // Date display --- at the configured times
   if (EnhancedFunctions) {
   for (int i=0; i < DateViewTimeCount; i++){
   if  (String(m)+":"+String(s) == DateViewTime[i]+":10") {PDP = true;} // Doublepoint on      
@@ -505,8 +496,6 @@ await = false;} // Start of the clock - End
     DateString = ExpandedDateEN(); // Calculate date with calendar week
     SIC = true; // ScrollIn Clock
     printStringWithShift(DateString.c_str(), ScrollTextTime); // Output date with calendar week
-    Greetings(); // Display Greetings and Holidays
-
     if (SIC) {ClockScrollIn(); SIC = false;} // ScrollIn Clock 
     waitloop = 0;
     PDP = false; //Doublepoint permanently off again when flashing mode

@@ -141,13 +141,11 @@ EF =  CreateButton("ZAP","zfon","","80","10","");
 EF += CreateButton("VYP","zfoff","","80","10","");} else {
 EF =  CreateButton("ZAP","zfon","","80","10","");
 EF += CreateButton("VYP","zfoff","","80","10","");}
-HTMLString = F("<h2>Datum a Narozeniny:</h2>");
+HTMLString = F("<h2>Datum:</h2>");
 HTMLString += EF;
-if (EnhancedFunctions && GreetingsToday && GT1 != "") {
-HTMLString += "<a style=\"font-family:arial; color: aqua; font-size: 16px; margin-left: 40px;\">ToDay: &nbsp;&nbsp;"+GT1+"</a>";} else {
 if (EnhancedFunctions) {
 HTMLString += "<a style=\"font-family:arial; color: aqua; font-size: 16px; margin-left: 40px;\">&nbsp;&nbsp;"+DateString+"</a>";} else {
-HTMLString += F("<a style=\"font-family:arial; color: aqua; font-size: 16px; margin-left: 40px;\"></a>");}}
+HTMLString += F("<a style=\"font-family:arial; color: aqua; font-size: 16px; margin-left: 40px;\"></a>");}
 HTMLString += F("<p></p>");
 HTMLString += F("<hr style=\"border-top: 3px solid #095484;margin-left: 0px;width: auto;\">");
 return HTMLString;}
@@ -259,7 +257,7 @@ Display = false;
 if (WeatherFunctions) {StatusOpenWeatherMap = F("enabled");}  
 HTMLAnswer("MatrixOff");
 if (SerialMonitor) {Serial.println(F("LED displej byl vypnut."));} 
-if (OwnerFirstName != "") { 
+if (OwnerName != "") {
 SText = Politeness(true);} else {SText = Politeness(false);}
 printStringWithShift(SText.c_str(),ScrollTextTime);
 printStringWithShift("           ",ScrollTextTime);  
@@ -396,7 +394,7 @@ if (littleFSInit) {
 SetupSave("status_enhancedfunctions.txt", "On");} 
 HTMLAnswer("EnhancedFunctionsON1");} else {
 HTMLAnswer("EnhancedFunctionsON2");}  
-if (SerialMonitor) {Serial.println(F("Doplnkove funkce jsou zapnuty - (Datum, Narozeniny)"));} 
+if (SerialMonitor) {Serial.println(F("Zobrazeni data je zapnuto"));}
 } else {PleaseWait();}}
 
 
@@ -406,7 +404,7 @@ EnhancedFunctions = false;
 if (littleFSInit) {
 SetupSave("status_enhancedfunctions.txt", "Off");} 
 HTMLAnswer("EnhancedFunctionsOFF");
-if (SerialMonitor) {Serial.println(F("Doplnkove funkce jsou vypnuty - (Datum, Narozeniny)"));}
+if (SerialMonitor) {Serial.println(F("Zobrazeni data je vypnuto"));}
 } else {PleaseWait();}}
 
 
@@ -434,8 +432,8 @@ HTMLString += F("</style>");
 HTMLString += F("</head>");
 HTMLString += F("<body>");
 HTMLString += F("<h1>LED hodiny</h1>");
-if (OwnerFirstName != "" && OwnerLastName != "") {
-HTMLString += "<h2>( Majitel hodin:&nbsp;&nbsp;"+OwnerFirstName+" "+OwnerLastName+" )</h2>";}
+if (OwnerName != "") {
+HTMLString += "<h2>( Majitel hodin:&nbsp;&nbsp;"+OwnerName+" )</h2>";}
 HTMLString += F("<a><br /></a>");
 HTMLString += F("<h3>Nastavení z captivního portálu</h3>");
 HTMLString += F("<a><br /></a>");
