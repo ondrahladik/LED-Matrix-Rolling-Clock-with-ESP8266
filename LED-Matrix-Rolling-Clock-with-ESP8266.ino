@@ -477,7 +477,7 @@ await = false;} // Start of the clock - End
                           // (for Safe switching off of the Matrix - No possible overlap with an Action)
   // Outdoor Temperature --- 3x per Hour (default)
   if (WeatherFunctions) {
-  for (int i=0; i <= OnlyTempViewTimeCount; i++){
+  for (int i=0; i < OnlyTempViewTimeCount; i++){
   if  (String(m)+":"+String(s) == OnlyTempViewTime[i]+":10") {PDP = true;} // Doublepoint on
   if  (String(m)+":"+String(s) == OnlyTempViewTime[i]+":11") {    
     await = true;
@@ -494,7 +494,7 @@ await = false;} // Start of the clock - End
 
   // Outdoor Air Humidity --- 3x per Hour (default)
   if (WeatherFunctions) {
-  for (int i=0; i <= OnlyHumViewTimeCount; i++){
+  for (int i=0; i < OnlyHumViewTimeCount; i++){
   if  (String(m)+":"+String(s) == OnlyHumViewTime[i]+":10") {PDP = true;} // Doublepoint on
   if  (String(m)+":"+String(s) == OnlyHumViewTime[i]+":11") { 
     await = true;
@@ -511,7 +511,7 @@ await = false;} // Start of the clock - End
 
   // Additional Functions (Date, Holidays, Birthdays) --- every 10 Minutes
   if (EnhancedFunctions) {
-  for (int i=0; i <= DateViewTimeCount; i++){ 
+  for (int i=0; i < DateViewTimeCount; i++){
   if  (String(m)+":"+String(s) == DateViewTime[i]+":10") {PDP = true;} // Doublepoint on      
   if  (String(m)+":"+String(s) == DateViewTime[i]+":11") { 
     await = true;
@@ -527,7 +527,7 @@ await = false;} // Start of the clock - End
 
   // Detailed Weather --- 2x per Hour (default)
   if (WeatherFunctions && AccessOpenWeatherMap) { 
-  for (int i=0; i <= FullWeatherViewTimeCount; i++) { 
+  for (int i=0; i < FullWeatherViewTimeCount; i++) {
   if  (String(m)+":"+String(s) == FullWeatherViewTime[i]+":10") {PDP = true;} // Doublepoint on   
   if  (String(m)+":"+String(s) == FullWeatherViewTime[i]+":11") { 
   await = true;

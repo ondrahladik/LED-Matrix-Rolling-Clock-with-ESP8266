@@ -449,7 +449,7 @@ String ResetValue[] = {"0","2", "4", "6", "8", "10", "12", "14" ,"16", "18",
                        "20", "22", "24", "26", "28", "30", "32", "34", "36",
                        "38", "40", "42", "44", "46", "48", "50", "52", "54",
                        "56", "58"}; 
-for (int i=0; i <= 30; i++){                      
+for (int i=0; i < 30; i++){
 if  (String(m)+":"+String(s) == ResetValue[i]+":2") { 
 APStart = 0;}}} // "Reset Access Point" Button counter every 2 minutes
 
