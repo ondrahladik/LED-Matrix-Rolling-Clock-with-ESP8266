@@ -31,8 +31,8 @@ const int PushButtonPin = D3; // D3 / GPIO 0
 // Display schedule in minutes past each hour
 int OnlyTempViewTimeCount = 4;
 String OnlyTempViewTime[] = {"5","25","35","55"};
-int DateViewTimeCount = 5;
-String DateViewTime[] = {"9","18","27","42","54"};
+int DateViewTimeCount = 4;
+String DateViewTime[] = {"10","20","40","50"};
 int FullWeatherViewTimeCount = 3;
 String FullWeatherViewTime[] = {"15","30","45"};
 
