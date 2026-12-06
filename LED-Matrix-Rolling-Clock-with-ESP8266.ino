@@ -1,4 +1,4 @@
-// Author: Mario Ammerschuber (2024). Board: LOLIN (WEMOS) D1 R2 / D1 mini. License: CC0 1.0.
+// Author: Mario Ammerschuber (2024). Modified by Ondřej Hladík (2026). Board: LOLIN (WEMOS) D1 R2 / D1 mini. License: CC0 1.0.
 
 #include <ESP8266WiFi.h>                    // Install via library
 #include <ArduinoOTA.h>                     // Install via library
